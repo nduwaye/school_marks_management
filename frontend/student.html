@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | School Management System</title>
+    <!-- Google Fonts for better typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Link to CSS file -->
+    <link rel="stylesheet" href="student_style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header with navigation -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Student Portal|Dashboard</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="studentNameDisplay">Loading...</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main content -->
+        <main class="dashboard-main">
+            <!-- Welcome banner -->
+            <div class="welcome-banner">
+                <div class="banner-content">
+                    <h1>Welcome back, <span id="studentNameWelcome">Student</span>! </h1>
+                    <p>Check your academic progress and marks below</p>
+                </div>
+                <div class="banner-illustration">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+
+            <!-- Stats cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Courses</span>
+                        <span class="stat-value" id="totalCourses">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Average Score</span>
+                        <span class="stat-value" id="averageScore">0%</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Highest Score</span>
+                        <span class="stat-value" id="highestScore">0%</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Passed Courses</span>
+                        <span class="stat-value" id="passedCourses">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main content card -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clipboard-list"></i> My Academic Results</h3>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchMarks" placeholder="Search courses...">
+                        </div>
+                        <select id="sortMarks" class="sort-select">
+                            <option value="course">Sort by Course</option>
+                            <option value="score-desc">Score: High to Low</option>
+                            <option value="score-asc">Score: Low to High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Marks list container -->
+                <div id="marksList" class="marks-list">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading your marks...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>&copy; 2026 School Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Toast notification container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- JavaScript -->
+    <script src="student.js"></script>
+</body>
+</html>

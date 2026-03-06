@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOD Attendance Dashboard | Urubuto Style</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dod_style.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1>DOD Attendance Dashboard</h1>
+        <div class="user-badge" id="userInfo">
+            <i>👤</i>
+            <span>Loading...</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+            <i>🚪</i> Logout
+        </button>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h4>Total Students</h4>
+                <div class="stat-number" id="totalStudents">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👨‍🏫</div>
+            <div class="stat-content">
+                <h4>Total Teachers</h4>
+                <div class="stat-number" id="totalTeachers">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <h4>Today's Attendance</h4>
+                <div class="stat-number" id="todayCount">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="dashboard-grid">
+        <!-- Student Attendance Card -->
+        <div class="card">
+            <div class="card-header">
+                <i>📝</i>
+                <h3>Record Student Attendance</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <select id="studentSelect" class="form-control">
+                        <option value="">Select student...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select id="studentStatus" class="form-control">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Late">Late</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="saveStudent()">
+                    <i>💾</i> Save Attendance
+                </button>
+            </div>
+        </div>
+
+        <!-- Teacher Attendance Card -->
+        <div class="card">
+            <div class="card-header">
+                <i>📋</i>
+                <h3>Record Teacher Attendance</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <select id="teacherSelect" class="form-control">
+                        <option value="">Select teacher...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select id="teacherStatus" class="form-control">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Late">Late</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="saveTeacher()">
+                    <i>💾</i> Save Attendance
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Attendance Table -->
+    <div class="card" style="max-width: 1200px; margin: 1.5rem auto 0;">
+        <div class="card-header">
+            <i>📊</i>
+            <h3>Student Attendance Records</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Attendance Table -->
+    <div class="card" style="max-width: 1200px; margin: 1.5rem auto 0;">
+        <div class="card-header">
+            <i>📊</i>
+            <h3>Teacher Attendance Records</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Teacher Name</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("token");
+
+        // Check authentication
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+
+        // Decode token
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch(e) {
+                return null;
+            }
+        }
+
+        const userData = parseJwt(token);
+        if (userData) {
+            document.querySelector('#userInfo span').textContent = 'DOD: ' + userData.id;
+        }
+
+        // Load students for dropdown
+        async function loadStudents() {
+            try {
+                const res = await fetch('/dod/students', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const students = await res.json();
+                
+                const select = document.getElementById('studentSelect');
+                select.innerHTML = '<option value="">Select student...</option>';
+                
+                students.forEach(s => {
+                    const option = document.createElement('option');
+                    option.value = s.StudentID;
+                    option.textContent = s.Name;
+                    select.appendChild(option);
+                });
+
+                document.getElementById('totalStudents').textContent = students.length;
+            } catch (error) {
+                showAlert('Error loading students: ' + error.message, 'error');
+            }
+        }
+
+        // Load teachers for dropdown
+        async function loadTeachers() {
+            try {
+                const res = await fetch('/dod/teachers', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const teachers = await res.json();
+                
+                const select = document.getElementById('teacherSelect');
+                select.innerHTML = '<option value="">Select teacher...</option>';
+                
+                teachers.forEach(t => {
+                    const option = document.createElement('option');
+                    option.value = t.TeacherID;
+                    option.textContent = t.Name;
+                    select.appendChild(option);
+                });
+
+                document.getElementById('totalTeachers').textContent = teachers.length;
+            } catch (error) {
+                showAlert('Error loading teachers: ' + error.message, 'error');
+            }
+        }
+
+        // Save student attendance
+        async function saveStudent() {
+            const studentID = document.getElementById('studentSelect').value;
+            const status = document.getElementById('studentStatus').value;
+
+            if (!studentID) {
+                showAlert('Please select a student', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/attendance/student', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        studentID: parseInt(studentID),
+                        status: status
+                    })
+                });
+
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showAlert('✅ ' + data.message, 'success');
+                    document.getElementById('studentSelect').value = '';
+                    loadStudentAttendance();
+                    updateTodayCount();
+                } else {
+                    showAlert('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Save teacher attendance
+        async function saveTeacher() {
+            const teacherID = document.getElementById('teacherSelect').value;
+            const status = document.getElementById('teacherStatus').value;
+
+            if (!teacherID) {
+                showAlert('Please select a teacher', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/attendance/teacher', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        teacherID: parseInt(teacherID),
+                        status: status
+                    })
+                });
+
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showAlert('✅ ' + data.message, 'success');
+                    document.getElementById('teacherSelect').value = '';
+                    loadTeacherAttendance();
+                    updateTodayCount();
+                } else {
+                    showAlert('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Load student attendance table
+        async function loadStudentAttendance() {
+            try {
+                const res = await fetch('/attendance/students', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+
+                const tbody = document.getElementById('studentTable');
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="3" class="empty-state">
+                                <i>📭</i>
+                                <p>No attendance records found</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = data.map(a => {
+                    let statusClass = 'status-present';
+                    if (a.Status === 'Absent') statusClass = 'status-absent';
+                    if (a.Status === 'Late') statusClass = 'status-late';
+
+                    return `
+                        <tr>
+                            <td>${a.Name}</td>
+                            <td>${new Date(a.Date).toLocaleDateString()}</td>
+                            <td><span class="status-badge ${statusClass}">${a.Status}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading student attendance:', error);
+            }
+        }
+
+        // Load teacher attendance table
+        async function loadTeacherAttendance() {
+            try {
+                const res = await fetch('/attendance/teachers', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+
+                const tbody = document.getElementById('teacherTable');
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="3" class="empty-state">
+                                <i>📭</i>
+                                <p>No attendance records found</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = data.map(a => {
+                    let statusClass = 'status-present';
+                    if (a.Status === 'Absent') statusClass = 'status-absent';
+                    if (a.Status === 'Late') statusClass = 'status-late';
+
+                    return `
+                        <tr>
+                            <td>${a.Name}</td>
+                            <td>${new Date(a.Date).toLocaleDateString()}</td>
+                            <td><span class="status-badge ${statusClass}">${a.Status}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading teacher attendance:', error);
+            }
+        }
+
+        // Update today's count
+        async function updateTodayCount() {
+            try {
+                const [studentRes, teacherRes] = await Promise.all([
+                    fetch('/attendance/students', { headers: { 'Authorization': 'Bearer ' + token } }),
+                    fetch('/attendance/teachers', { headers: { 'Authorization': 'Bearer ' + token } })
+                ]);
+
+                const students = await studentRes.json();
+                const teachers = await teacherRes.json();
+
+                const today = new Date().toDateString();
+                const todayStudents = students.filter(a => new Date(a.Date).toDateString() === today).length;
+                const todayTeachers = teachers.filter(a => new Date(a.Date).toDateString() === today).length;
+
+                document.getElementById('todayCount').textContent = todayStudents + todayTeachers;
+            } catch (error) {
+                console.error('Error updating count:', error);
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type}`;
+            alertDiv.innerHTML = message;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        async function init() {
+            await Promise.all([
+                loadStudents(),
+                loadTeachers(),
+                loadStudentAttendance(),
+                loadTeacherAttendance()
+            ]);
+            updateTodayCount();
+        }
+
+        init();
+    </script>
+</body>
+</html>

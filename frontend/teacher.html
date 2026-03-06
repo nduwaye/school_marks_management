@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard | Urubuto Style</title>
+    <link rel="stylesheet" href="teacher_style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header with Teacher Info -->
+    <div class="dashboard-header">
+        <h2>Teacher Dashboard</h2>
+        <div class="teacher-badge" id="teacherInfo">
+            <i>👨‍🏫</i>
+            <span>Loading...</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+            <i>🚪</i> Logout
+        </button>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h4>My Students</h4>
+                <div class="stat-number" id="totalStudents">0</div>
+                <div class="stat-label">With marks</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-content">
+                <h4>My Courses</h4>
+                <div class="stat-number" id="totalCourses">0</div>
+                <div class="stat-label">Teaching</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <h4>Average Score</h4>
+                <div class="stat-number" id="avgScore">0</div>
+                <div class="stat-label">Class average</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Add Marks Form Card -->
+        <div class="form-card">
+            <div class="card-header">
+                <i>📝</i>
+                <h3>Add New Mark</h3>
+            </div>
+            <div class="card-body">
+                <form id="marksForm">
+                    <div class="form-group">
+                        <label><i>👤</i> Student</label>
+                        <select id="studentSelect" class="form-control" required>
+                            <option value="">Select student...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i>📊</i> Score (0-100)</label>
+                        <input type="number" id="score" class="form-control" min="0" max="100" step="0.5" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i>💾</i> Save Mark
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- My Marks Card -->
+        <div class="recent-card">
+            <div class="card-header">
+                <i>📋</i>
+                <h3>Marks I've Added</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="data-table" id="marksTable">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marksTableBody">
+                            <tr>
+                                <td colspan="2" class="empty-state">
+                                    <i>📭</i>
+                                    <p>No marks added yet</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Get token from localStorage
+        const token = localStorage.getItem('token');
+
+        // Check authentication
+        if (!token) {
+            window.location.href = 'index.html'; // Redirect to login
+        }
+
+        // Decode token to get teacher info
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch(e) {
+                return null;
+            }
+        }
+
+        const userData = parseJwt(token);
+        console.log('Logged in teacher:', userData);
+
+        // Display teacher name
+        if (userData) {
+            document.querySelector('.teacher-badge span').textContent = 'Teacher ID: ' + userData.id;
+        }
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                await loadStudents();
+                await loadMyMarks();
+                await loadStats();
+            } catch (error) {
+                showAlert('Error loading data: ' + error.message, 'error');
+            }
+        }
+
+        // Load students for dropdown
+        async function loadStudents() {
+            const response = await fetch('/students', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to load students');
+            }
+            
+            const students = await response.json();
+            
+            const studentSelect = document.getElementById('studentSelect');
+            studentSelect.innerHTML = '<option value="">Select student...</option>';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.StudentID;
+                option.textContent = student.Name;
+                studentSelect.appendChild(option);
+            });
+
+            // Update total students
+            document.getElementById('totalStudents').textContent = students.length;
+        }
+
+        // Load teacher's marks
+        async function loadMyMarks() {
+            const response = await fetch('/marks', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to load marks');
+            }
+            
+            const marks = await response.json();
+            
+            const tableBody = document.getElementById('marksTableBody');
+            
+            if (marks.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="2" class="empty-state">
+                            <i>📭</i>
+                            <p>No marks added yet</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Display marks
+            tableBody.innerHTML = marks.map(mark => {
+                const scoreClass = mark.Score >= 75 ? 'score-high' : 
+                                 mark.Score >= 50 ? 'score-medium' : 'score-low';
+                
+                return `
+                    <tr>
+                        <td>
+                            <div class="student-info">
+                                <div class="student-avatar">
+                                    ${mark.Name ? mark.Name.charAt(0) : 'S'}
+                                </div>
+                                ${mark.Name || 'Unknown'}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="score-badge ${scoreClass}">
+                                ${mark.Score}%
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Load statistics
+        async function loadStats() {
+            const response = await fetch('/marks', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            const marks = await response.json();
+            
+            if (marks.length > 0) {
+                // Calculate average
+                const total = marks.reduce((sum, mark) => sum + mark.Score, 0);
+                const avg = (total / marks.length).toFixed(1);
+                document.getElementById('avgScore').textContent = avg;
+                
+                // Count unique students
+                const uniqueStudents = new Set(marks.map(m => m.Name)).size;
+                document.getElementById('totalStudents').textContent = uniqueStudents;
+            }
+        
+            // Get courses count (from teacher's assigned courses)
+            try {
+                const coursesRes = await fetch('/courses', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const courses = await coursesRes.json();
+                document.getElementById('totalCourses').textContent = courses.length;
+            } catch(e) {
+                document.getElementById('totalCourses').textContent = '?';
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('marksForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const studentID = document.getElementById('studentSelect').value;
+            const score = document.getElementById('score').value;
+
+            if (!studentID || !score) {
+                showAlert('Please select student and enter score', 'error');
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/marks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ 
+                        studentID: parseInt(studentID), 
+                        score: parseFloat(score) 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('✅ ' + data.message, 'success');
+                    document.getElementById('marksForm').reset();
+                    await loadMyMarks(); // Refresh marks list
+                    await loadStats(); // Refresh stats
+                } else {
+                    showAlert('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('❌ Error adding mark: ' + error.message, 'error');
+            } finally {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Show alert notification
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type}`;
+            alertDiv.innerHTML = message;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>

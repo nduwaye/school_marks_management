@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="admin-style.css">
+</head>
+
+<body>
+
+<header class="admin-header">
+<h1>ADMIN DASHBOARD</h1>
+<button class="logout-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="dashboard-grid">
+
+<!-- TEACHER -->
+<section class="card">
+<h3>Manage Teacher</h3>
+<input id="teacherName" placeholder="Full Name">
+<input id="teacherEmail" placeholder="Email Address">
+<button onclick="addTeacher()">Add Teacher</button>
+</section>
+
+<!-- STUDENT -->
+<section class="card">
+<h3>Manage Student</h3>
+<input id="studentName" placeholder="Full Name">
+<input id="studentEmail" placeholder="Email Address">
+<button onclick="addStudent()">Add Student</button>
+</section>
+
+<!-- COURSE -->
+<section class="card">
+<h3>Manage Course</h3>
+<input id="courseName" placeholder="Course Name">
+<button onclick="addCourse()">Add Course</button>
+</section>
+
+<!-- ASSIGN COURSE -->
+<section class="card">
+<h3>Assign Course</h3>
+<input id="teacherID" placeholder="Teacher ID">
+<input id="courseID" placeholder="Course ID">
+<button onclick="assignCourse()">Assign Now</button>
+</section>
+
+<!-- DOD -->
+<section class="card">
+<h3>Manage DOD</h3>
+<input id="dodName" placeholder="Full Name">
+<input id="dodEmail" placeholder="Email Address">
+<button onclick="addDod()">Add DOD</button>
+</section>
+
+</div>
+
+<script>
+
+const token = localStorage.getItem("token");
+
+function logout(){
+localStorage.removeItem("token");
+window.location.href="index.html";
+}
+
+// ADD TEACHER
+function addTeacher(){
+fetch('/admin/add-teacher',{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'Authorization':'Bearer '+token
+},
+body:JSON.stringify({
+name:teacherName.value,
+email:teacherEmail.value
+})
+})
+.then(res=>res.json())
+.then(data=>alert(data.message));
+}
+
+// ADD STUDENT
+function addStudent(){
+fetch('/admin/add-student',{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'Authorization':'Bearer '+token
+},
+body:JSON.stringify({
+name:studentName.value,
+email:studentEmail.value
+})
+})
+.then(res=>res.json())
+.then(data=>alert(data.message));
+}
+
+// ADD COURSE
+function addCourse(){
+fetch('/admin/add-course',{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'Authorization':'Bearer '+token
+},
+body:JSON.stringify({
+courseName:courseName.value
+})
+})
+.then(res=>res.json())
+.then(data=>alert(data.message));
+}
+
+// ASSIGN COURSE
+function assignCourse(){
+fetch('/admin/assign-course',{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'Authorization':'Bearer '+token
+},
+body:JSON.stringify({
+teacherID:teacherID.value,
+courseID:courseID.value
+})
+})
+.then(res=>res.json())
+.then(data=>alert(data.message));
+}
+
+// ADD DOD
+function addDod(){
+fetch('/admin/add-dod',{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'Authorization':'Bearer '+token
+},
+body:JSON.stringify({
+name:dodName.value,
+email:dodEmail.value
+})
+})
+.then(res=>res.json())
+.then(data=>alert(data.message));
+}
+
+</script>
+
+</body>
+</html>
