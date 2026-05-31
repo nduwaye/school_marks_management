@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Report Card</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#06153a;--blue:#0e3f8a;--blue2:#1a5eb8;
+  --gold:#b8860b;--gold2:#d4a017;
+  --green:#155724;--greenbg:#d4edda;
+  --red:#721c24;  --redbg:#f8d7da;
+  --amber:#7d4e00;--amberbg:#fff3cd;
+  --border:#c5d3e8;--lightbg:#f0f5fc;
+  --text:#0d1b2e;--muted:#5a6e8a;
+}
+body{font-family:'Inter',sans-serif;background:#c8d8ed;color:var(--text);min-height:100vh;padding:24px 12px 60px;-webkit-font-smoothing:antialiased;}
+
+/* TOOLBAR */
+.toolbar{max-width:900px;margin:0 auto 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.btn-back{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:#fff;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;color:var(--navy);text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:background .15s;}
+.btn-back:hover{background:var(--lightbg);}
+.term-sel{padding:9px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;color:var(--navy);background:#fff;cursor:pointer;outline:none;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.term-sel:focus{border-color:var(--blue);}
+.btn-print{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:10px 28px;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(14,63,138,.35);transition:transform .15s,box-shadow .15s;}
+.btn-print:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(14,63,138,.42);}
+.btn-print:active{transform:scale(.97);}
+
+/* PAPER */
+.paper{max-width:900px;margin:0 auto;background:#fff;box-shadow:0 12px 60px rgba(6,21,58,.2);border:1px solid #aac0dc;border-radius:2px;overflow:hidden;}
+.top-stripe{height:8px;background:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 20px,var(--gold2) 20px,var(--gold2) 40px);}
+
+/* HEADER */
+.rpt-header{background:var(--navy);padding:24px 48px 20px;display:grid;grid-template-columns:80px 1fr 140px;gap:20px;align-items:center;}
+.crest{width:80px;height:80px;border:3px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:38px;}
+.school-info h1{font-family:'EB Garamond',serif;font-size:24px;font-weight:800;color:#fff;letter-spacing:.4px;text-transform:uppercase;line-height:1.2;}
+.school-info .sub{font-size:10.5px;color:rgba(255,255,255,.6);letter-spacing:1.6px;text-transform:uppercase;margin-top:4px;font-weight:500;}
+.school-info .divider{width:60px;height:2px;background:var(--gold2);margin:8px 0;border-radius:2px;}
+.rpt-badge{text-align:center;}
+.rpt-badge .lbl{display:block;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(212,160,23,.5);border-radius:3px;padding:3px 8px;margin-bottom:8px;}
+.rpt-badge .term-name{font-family:'EB Garamond',serif;font-size:17px;font-weight:700;color:#fff;display:block;}
+.rpt-badge .acad-yr{font-size:11px;color:rgba(255,255,255,.55);display:block;margin-top:2px;}
+.gold-bar{height:4px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));}
+
+/* STUDENT STRIP */
+.stu-strip{background:var(--lightbg);border-bottom:2px solid var(--border);padding:14px 48px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.stu-cell .lbl{font-size:8.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--blue2);margin-bottom:3px;}
+.stu-cell .val{font-size:13.5px;font-weight:700;color:var(--navy);}
+
+/* RANK BAND — hero strip */
+.rank-band{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  padding:18px 48px;
+  display:flex;align-items:center;gap:24px;
+  border-bottom:4px solid var(--gold2);
+  position:relative;overflow:hidden;
+}
+.rank-band::after{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+.rank-medal{
+  flex-shrink:0;
+  width:80px;height:80px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:3px solid rgba(255,255,255,.3);
+  position:relative;
+}
+.rank-medal.gold-medal  {background:linear-gradient(135deg,#b8860b,#f5c842);}
+.rank-medal.silver-medal{background:linear-gradient(135deg,#8a8a8a,#d0d0d0);}
+.rank-medal.bronze-medal{background:linear-gradient(135deg,#7b4a1e,#c87941);}
+.rank-medal.normal-medal{background:linear-gradient(135deg,var(--blue),#3b82f6);}
+.rank-medal .pos{font-size:28px;font-weight:800;color:#fff;line-height:1;}
+.rank-medal .pos-suffix{font-size:12px;font-weight:700;color:rgba(255,255,255,.85);margin-top:1px;}
+
+.rank-info{flex:1;}
+.rank-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:4px;}
+.rank-main{font-size:22px;font-weight:800;color:#fff;line-height:1.2;}
+.rank-sub{font-size:13px;color:rgba(255,255,255,.7);margin-top:3px;}
+
+.rank-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.rs-item{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:10px 14px;text-align:center;
+}
+.rs-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:3px;}
+.rs-value{font-size:18px;font-weight:800;color:#fff;}
+
+/* SECTION HEADING */
+.sec-head{display:flex;align-items:center;gap:12px;font-size:9.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--navy);padding:18px 48px 0;}
+.sec-head::after{content:'';flex:1;height:1.5px;background:linear-gradient(90deg,var(--navy) 0,transparent 100%);}
+
+/* TABLE */
+.tbl-wrap{padding:10px 48px 0;overflow-x:auto;}
+table.rt{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.rt thead tr{background:var(--navy);}
+table.rt thead th{color:#fff;padding:8px 11px;text-align:left;font-size:9.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap;}
+table.rt thead th.tc{text-align:center;}
+table.rt tbody tr:nth-child(odd){background:#fafcff;}
+table.rt tbody tr:nth-child(even){background:var(--lightbg);}
+table.rt tbody tr:last-child td{border-bottom:2px solid var(--navy);}
+table.rt tbody td{padding:8px 11px;border-bottom:1px solid #dce8f5;font-size:12.5px;font-weight:500;vertical-align:middle;}
+table.rt tbody td.tc{text-align:center;}
+.sp{color:var(--green);font-weight:700;}
+.sf{color:var(--red);font-weight:700;}
+.gb{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:800;min-width:34px;text-align:center;}
+.gA{background:#d1fae5;color:#065f46;}
+.gB{background:#dbeafe;color:#1e40af;}
+.gC{background:#fef3c7;color:#78350f;}
+.gD{background:#ffedd5;color:#7c2d12;}
+.gE{background:#fae8ff;color:#6b21a8;}
+.gF{background:#fee2e2;color:#7f1d1d;}
+.tc-chip{display:inline-block;padding:2px 8px;background:#e0edff;color:#1e3a8a;border-radius:5px;font-size:10.5px;font-weight:700;}
+.rmk-cell{font-size:11px;color:var(--muted);font-style:italic;}
+.total-row td{background:var(--navy)!important;color:#fff!important;font-weight:700!important;font-size:12px;}
+
+/* BOTTOM GRID */
+.btm{padding:16px 48px 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.sbox{border:1.5px solid var(--border);border-radius:8px;overflow:hidden;}
+.sbox-hd{background:var(--navy);color:#fff;padding:7px 15px;font-size:9.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
+.sbox-bd{padding:11px 15px;}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:4.5px 0;border-bottom:1px dashed #d0dff0;font-size:12px;}
+.sr:last-child{border-bottom:none;}
+.sr .l{color:var(--muted);font-weight:500;}
+.sr .v{font-weight:700;color:var(--navy);}
+.sr .v.g{color:var(--green);}
+.sr .v.r{color:var(--red);}
+.verdict{margin-top:10px;padding:10px 14px;border-radius:8px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.3px;}
+.vpass{background:var(--greenbg);color:var(--green);border:1.5px solid #a3d9a5;}
+.vwarn{background:var(--amberbg);color:var(--amber);border:1.5px solid #fde68a;}
+.vfail{background:var(--redbg);color:var(--red);border:1.5px solid #f5b8bc;}
+.br{margin-bottom:9px;}
+.bl2{display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:4px;}
+.btrack{height:7px;background:#e2ecf8;border-radius:99px;overflow:hidden;}
+.bfill{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.bH{background:linear-gradient(90deg,#155724,#4ade80);}
+.bM{background:linear-gradient(90deg,#7d4e00,#fbbf24);}
+.bL{background:linear-gradient(90deg,#721c24,#f87171);}
+
+/* REMARKS */
+.remarks-box{margin:0 48px 4px;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;}
+.remarks-body{padding:0 15px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+.ritem{padding:10px 0;border-right:1px dashed #d0dff0;}
+.ritem:last-child{border-right:none;padding-left:16px;}
+.ritem:not(:first-child){padding-left:16px;}
+.rl{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--blue2);margin-bottom:3px;}
+.rv{font-size:13px;font-weight:700;color:var(--navy);}
+
+/* GRADING SCALE */
+.scale{padding:12px 48px 16px;}
+.scale-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center;}
+.sci{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted);}
+
+/* SIGNATURES */
+.sig-area{margin:0 48px;padding:14px 0 22px;border-top:1px solid var(--border);}
+.sig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:10px;}
+.sig-blk{text-align:center;}
+.sig-sp{height:42px;}
+.sig-ln{border-top:1.5px solid var(--navy);margin-bottom:5px;}
+.sig-lb{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+
+/* FOOTER */
+.rpt-foot{background:var(--navy);padding:10px 48px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.3px;}
+.rpt-foot strong{color:var(--gold2);}
+
+/* LOADER */
+.loader{max-width:900px;margin:80px auto;text-align:center;color:var(--muted);}
+.spinner{width:44px;height:44px;margin:0 auto 16px;border:3px solid #dce8f5;border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── CONDUCT BAND ── */
+.conduct-band{
+  margin:0;
+  padding:16px 48px;
+  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+  border-top:3px solid var(--gold2);
+  border-bottom:3px solid var(--gold2);
+  display:flex;align-items:center;gap:22px;
+}
+.conduct-icon{
+  flex-shrink:0;width:64px;height:64px;border-radius:12px;
+  background:rgba(212,160,23,.15);border:2px solid rgba(212,160,23,.4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.conduct-icon .ci-emoji{font-size:26px;line-height:1;}
+.conduct-icon .ci-lbl{font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  color:var(--gold2);}
+.conduct-info-main{flex:1;}
+.conduct-title{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.55);margin-bottom:4px;}
+.conduct-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.conduct-term-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:8px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  font-size:12px;font-weight:700;color:#fff;
+}
+.conduct-term-chip.has-score{background:rgba(212,160,23,.12);border-color:rgba(212,160,23,.35);}
+.conduct-term-chip .chip-score{font-size:14px;font-weight:800;color:var(--gold2);}
+.conduct-term-chip .chip-max {font-size:10px;color:rgba(255,255,255,.45);}
+
+.conduct-total-box{
+  flex-shrink:0;text-align:center;
+  background:rgba(212,160,23,.1);
+  border:2px solid rgba(212,160,23,.4);
+  border-radius:12px;padding:10px 20px;
+}
+.conduct-total-box .ct-lbl{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold2);margin-bottom:4px;}
+.conduct-total-box .ct-val{font-size:28px;font-weight:800;color:#fff;line-height:1;}
+.conduct-total-box .ct-max{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;}
+.conduct-total-box .ct-pct{
+  font-size:11px;font-weight:700;margin-top:4px;padding:2px 8px;border-radius:12px;
+}
+.ct-pct.cH{background:rgba(21,87,36,.4);color:#86efac;}
+.ct-pct.cM{background:rgba(125,78,0,.4); color:#fcd34d;}
+.ct-pct.cL{background:rgba(114,28,36,.4);color:#fca5a5;}
+
+/* combined total strip */
+.combined-strip{
+  background:var(--lightbg);border-bottom:2px solid var(--border);
+  padding:10px 48px;
+  display:flex;align-items:center;gap:0;
+}
+.cb-item{flex:1;text-align:center;padding:0 12px;border-right:1px dashed var(--border);}
+.cb-item:last-child{border-right:none;}
+.cb-lbl{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.cb-val{font-size:18px;font-weight:800;color:var(--navy);}
+.cb-val.gold{color:var(--gold);}
+.cb-sub{font-size:10px;color:var(--muted);}
+
+/* PRINT */
+@media print{
+  *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  body{background:white!important;padding:0!important;}
+  .toolbar{display:none!important;}
+  .paper{max-width:100%!important;box-shadow:none!important;border:none!important;border-radius:0!important;}
+  .conduct-band{padding:12px 32px!important;}
+  .combined-strip{padding:8px 32px!important;}
+
+  .stu-strip{padding:10px 32px!important;}
+  .rank-band{padding:14px 32px!important;}
+  .sec-head{padding:12px 32px 0!important;}
+  .tbl-wrap{padding:8px 32px 0!important;}
+  .btm{padding:10px 32px 14px!important;}
+  .remarks-box{margin:0 32px 4px!important;}
+  .scale{padding:10px 32px 12px!important;}
+  .sig-area{margin:0 32px!important;}
+  .rpt-foot{padding:8px 32px!important;}
+  @page{size:A4 portrait;margin:8mm 10mm;}
+}
+
+/* RESPONSIVE */
+@media(max-width:680px){
+  .rpt-header,.stu-strip,.sec-head,.tbl-wrap,.btm,.scale,.remarks-box{padding-left:16px!important;padding-right:16px!important;}
+  .rpt-header{grid-template-columns:56px 1fr;}
+  .rpt-badge{display:none;}
+  .stu-strip{grid-template-columns:repeat(2,1fr);}
+  .rank-band{flex-direction:column;align-items:flex-start;padding:16px;}
+  .rank-stats{grid-template-columns:repeat(3,1fr);width:100%;}
+  .btm{grid-template-columns:1fr;}
+  .sig-area{margin:0 16px!important;}
+  .sig-grid{grid-template-columns:1fr;}
+  .rpt-foot{padding:8px 16px!important;flex-direction:column;gap:3px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div class="toolbar" id="toolbar">
+  <a href="student.html" class="btn-back">← Back to Dashboard</a>
+  <select class="term-sel" id="termSel" onchange="changeTerm(this.value)">
+    <option value="">📋 Full Year — All Terms</option>
+    <option value="1">📘 Term 1 — Igihembwe 1</option>
+    <option value="2">📗 Term 2 — Igihembwe 2</option>
+    <option value="3">📙 Term 3 — Igihembwe 3</option>
+  </select>
+  <button class="btn-print" onclick="window.print()">🖨️ &nbsp;Print / Save PDF</button>
+</div>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="spinner"></div>
+  <p style="font-weight:600;color:#0e3f8a;font-size:15px;">Generating Report Card…</p>
+</div>
+
+<!-- PAPER -->
+<div class="paper" id="paper" style="display:none">
+
+  <div class="top-stripe"></div>
+
+  <!-- SCHOOL HEADER -->
+  <div class="rpt-header">
+    <div class="crest">🏫</div>
+    <div class="school-info">
+      <h1>School Management System</h1>
+      <div class="divider"></div>
+      <div class="sub">Official Academic Performance Report Card</div>
+    </div>
+    <div class="rpt-badge">
+      <span class="lbl">Report Card</span>
+      <span class="term-name" id="hTerm">Full Year</span>
+      <span class="acad-yr"   id="hYear">Academic Year</span>
+    </div>
+  </div>
+  <div class="gold-bar"></div>
+
+  <!-- STUDENT INFO STRIP -->
+  <div class="stu-strip">
+    <div class="stu-cell"><div class="lbl">Full Name</div>     <div class="val" id="sName">—</div></div>
+    <div class="stu-cell"><div class="lbl">Class / Level</div> <div class="val" id="sClass">—</div></div>
+    <div class="stu-cell"><div class="lbl">Academic Year</div> <div class="val" id="sYear">—</div></div>
+    <div class="stu-cell"><div class="lbl">Term</div>          <div class="val" id="sTerm">—</div></div>
+    <div class="stu-cell"><div class="lbl">Date Issued</div>   <div class="val" id="sDate">—</div></div>
+    <div class="stu-cell"><div class="lbl">Class Size</div>    <div class="val" id="sClassSize">—</div></div>
+  </div>
+
+  <!-- ★ RANK HERO BAND ★ -->
+  <div class="rank-band" id="rankBand">
+    <div class="rank-medal" id="rankMedal">
+      <div class="pos"        id="rankPos">—</div>
+      <div class="pos-suffix" id="rankSuffix"></div>
+    </div>
+    <div class="rank-info">
+      <div class="rank-title">Class Position — Umwanya mu Ishuri</div>
+      <div class="rank-main"  id="rankMain">Loading rank…</div>
+      <div class="rank-sub"   id="rankSub"></div>
+    </div>
+    <div class="rank-stats">
+      <div class="rs-item">
+        <div class="rs-label">My Average</div>
+        <div class="rs-value" id="rsMyAvg">—</div>
+      </div>
+      <div class="rs-item">
+        <div class="rs-label">Class Avg</div>
+        <div class="rs-value" id="rsClsAvg">—</div>
+      </div>
+      <div class="rs-item">
+        <div class="rs-label">Total Pts</div>
+        <div class="rs-value" id="rsTotPts">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ CONDUCT BAND ★ -->
+  <div class="conduct-band" id="conductBand">
+    <div class="conduct-icon">
+      <div class="ci-emoji">⭐</div>
+      <div class="ci-lbl">Conduct</div>
+    </div>
+    <div class="conduct-info-main">
+      <div class="conduct-title">Imyitwarire — Conduct Marks (by DOD)</div>
+      <div class="conduct-row" id="conductChips">
+        <span style="color:rgba(255,255,255,.4);font-size:13px;font-style:italic;">Loading…</span>
+      </div>
+    </div>
+    <div class="conduct-total-box">
+      <div class="ct-lbl">Total Conduct</div>
+      <div class="ct-val" id="conductTotalVal">—</div>
+      <div class="ct-max" id="conductTotalMax">/ 120</div>
+      <div class="ct-pct" id="conductTotalPct"></div>
+    </div>
+  </div>
+
+  <!-- COMBINED GRAND TOTAL STRIP -->
+  <div class="combined-strip" id="combinedStrip">
+    <div class="cb-item">
+      <div class="cb-lbl">Academic Total</div>
+      <div class="cb-val" id="cbAcad">—</div>
+      <div class="cb-sub" id="cbAcadMax">—</div>
+    </div>
+    <div class="cb-item">
+      <div class="cb-lbl">Conduct Total</div>
+      <div class="cb-val" id="cbConduct">—</div>
+      <div class="cb-sub" id="cbConductMax">—</div>
+    </div>
+    <div class="cb-item">
+      <div class="cb-lbl">Grand Total — Ikirenga</div>
+      <div class="cb-val gold" id="cbGrand">—</div>
+      <div class="cb-sub" id="cbGrandMax">—</div>
+    </div>
+    <div class="cb-item">
+      <div class="cb-lbl">Grand Average</div>
+      <div class="cb-val gold" id="cbAvg">—</div>
+      <div class="cb-sub">Combined %</div>
+    </div>
+  </div>
+
+  <!-- MARKS TABLE -->
+  <div class="sec-head">Academic Results — Ibisubizo by'Amasomo</div>
+  <div class="tbl-wrap">
+    <table class="rt">
+      <thead>
+        <tr>
+          <th style="width:28px">#</th>
+          <th>Subject / Course</th>
+          <th>Teacher</th>
+          <th class="tc">Term</th>
+          <th class="tc">Score (%)</th>
+          <th class="tc">Grade</th>
+          <th class="tc">Out of 100</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody id="tBody"></tbody>
+    </table>
+  </div>
+
+  <!-- SUMMARY + BARS -->
+  <div class="btm">
+    <div class="sbox">
+      <div class="sbox-hd">📊 &nbsp;Performance Summary</div>
+      <div class="sbox-bd">
+        <div class="sr"><span class="l">Total Subjects</span>              <span class="v"   id="smTot">—</span></div>
+        <div class="sr"><span class="l">Subjects Passed (≥ 50%)</span>    <span class="v g" id="smPas">—</span></div>
+        <div class="sr"><span class="l">Subjects Failed (&lt; 50%)</span> <span class="v r" id="smFai">—</span></div>
+        <div class="sr"><span class="l">Highest Score</span>              <span class="v"   id="smHi">—</span></div>
+        <div class="sr"><span class="l">Lowest Score</span>               <span class="v"   id="smLo">—</span></div>
+        <div class="sr"><span class="l">Overall Average (Ikigereranyo)</span><span class="v" id="smAv" style="font-size:16px">—</span></div>
+        <div class="sr"><span class="l">Total Marks Obtained</span>       <span class="v"   id="smPt">—</span></div>
+        <div class="verdict" id="verdict">—</div>
+      </div>
+    </div>
+    <div class="sbox">
+      <div class="sbox-hd">📈 &nbsp;Score per Subject</div>
+      <div class="sbox-bd" id="barsBox"></div>
+    </div>
+  </div>
+
+  <!-- TEACHER REMARKS -->
+  <div class="sec-head">Class Teacher's Remarks — Ibitekerezo by'Umwarimu</div>
+  <div class="remarks-box" style="margin-top:10px;">
+    <div class="sbox-hd">📝 &nbsp;Official Remarks</div>
+    <div class="remarks-body">
+      <div class="ritem"><div class="rl">Conduct / Imyitwarire</div><div class="rv" id="rmkConduct">Very Good</div></div>
+      <div class="ritem"><div class="rl">Attendance / Kwitabira</div><div class="rv" id="rmkAttend">Regular</div></div>
+      <div class="ritem"><div class="rl">Next Term Begins</div><div class="rv" id="rmkNext">—</div></div>
+    </div>
+  </div>
+
+  <!-- GRADING SCALE -->
+  <div class="scale">
+    <div class="sec-head" style="padding:16px 0 0;">Grading Scale — Igipimo cy'Amanota</div>
+    <div class="scale-row">
+      <div class="sci"><span class="gb gA">A</span>90–100 &nbsp;Excellent</div>
+      <div class="sci"><span class="gb gB">B</span>80–89  &nbsp;Very Good</div>
+      <div class="sci"><span class="gb gC">C</span>70–79  &nbsp;Good</div>
+      <div class="sci"><span class="gb gD">D</span>60–69  &nbsp;Satisfactory</div>
+      <div class="sci"><span class="gb gE">E</span>50–59  &nbsp;Pass</div>
+      <div class="sci"><span class="gb gF">F</span>0–49   &nbsp;Fail</div>
+      <span style="margin-left:auto;font-size:11px;color:var(--muted);">Pass mark: <strong style="color:var(--navy)">50%</strong></span>
+    </div>
+  </div>
+
+  <!-- SIGNATURES -->
+  <div class="sig-area">
+    <div class="sec-head" style="padding:0;">Authorisation — Uburenganzira</div>
+    <div class="sig-grid">
+      <div class="sig-blk"><div class="sig-sp"></div><div class="sig-ln"></div><div class="sig-lb">Class Teacher — Umwarimu</div></div>
+      <div class="sig-blk"><div class="sig-sp"></div><div class="sig-ln"></div><div class="sig-lb">Head Teacher / D.O.D</div></div>
+      <div class="sig-blk"><div class="sig-sp"></div><div class="sig-ln"></div><div class="sig-lb">Parent / Guardian — Umubyeyi</div></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="rpt-foot">
+    <span>🏫 &nbsp;<strong>School Management System</strong> &nbsp;— Official Document. Not valid without school stamp &amp; authorised signatures.</span>
+    <span id="footerTs">Printed: —</span>
+  </div>
+
+</div><!-- /paper -->
+
+<script>
+const token = localStorage.getItem('token');
+const role  = localStorage.getItem('role');
+if (!token || role !== 'student') window.location.href = 'index.html';
+
+function jwt(t){
+  try{
+    return JSON.parse(decodeURIComponent(
+      atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))
+      .split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')
+    ));
+  }catch{return null;}
+}
+
+const me   = jwt(token);
+const name = localStorage.getItem('userName') || 'Student';
+const lvl  = (me&&me.level)||(localStorage.getItem('userLevel'))||'—';
+const now  = new Date();
+const yr   = now.getFullYear();
+const acYr = yr+' – '+(yr+1);
+
+const TL={'':'Full Academic Year','1':'Term 1 — Igihembwe 1','2':'Term 2 — Igihembwe 2','3':'Term 3 — Igihembwe 3'};
+const TE={1:'📘',2:'📗',3:'📙'};
+const NEXT={'1':'January '+yr,'2':'May '+yr,'3':'September '+yr,'':'September '+yr};
+
+/* ordinal suffix */
+function suffix(n){
+  const s=['th','st','nd','rd'];
+  const v=n%100;
+  return s[(v-20)%10]||s[v]||s[0];
+}
+
+/* medal class by rank */
+function medalClass(r){
+  if(r===1) return 'gold-medal';
+  if(r===2) return 'silver-medal';
+  if(r===3) return 'bronze-medal';
+  return 'normal-medal';
+}
+
+async function load(term=''){
+  document.getElementById('loader').style.display='block';
+  document.getElementById('paper').style.display='none';
+  try{
+    const [rMarks, rRank, rConduct] = await Promise.all([
+      fetch(term?`/marks?term=${term}`:'/marks',{headers:{Authorization:'Bearer '+token}}),
+      fetch(term?`/student/rank?term=${term}`:'/student/rank',{headers:{Authorization:'Bearer '+token}}),
+      fetch('/student/conduct',{headers:{Authorization:'Bearer '+token}})
+    ]);
+    if(!rMarks.ok) throw 0;
+    const marks      = await rMarks.json();
+    const rankData   = rRank.ok    ? await rRank.json()    : null;
+    const conductData= rConduct.ok ? await rConduct.json() : null;
+    render(marks, rankData, conductData, term);
+  }catch{
+    document.getElementById('loader').innerHTML=
+      '<p style="color:#7f1d1d;font-weight:700;font-size:15px">❌ Failed to load. <a href="student.html" style="color:#0e3f8a">← Go back</a></p>';
+  }
+}
+
+function render(marks, rankData, conductData, term){
+  /* student band */
+  document.getElementById('sName').textContent  = name;
+  document.getElementById('sClass').textContent = lvl!=='—'?'Class '+lvl:'—';
+  document.getElementById('sYear').textContent  = acYr;
+  document.getElementById('sTerm').textContent  = TL[term]||'Full Year';
+  document.getElementById('sDate').textContent  =
+    now.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('sClassSize').textContent = rankData&&rankData.total ? rankData.total+' students' : '—';
+
+  /* header */
+  document.getElementById('hTerm').textContent = TL[term]||'Full Year';
+  document.getElementById('hYear').textContent = acYr;
+
+  /* remarks */
+  document.getElementById('rmkNext').textContent = NEXT[term]||NEXT[''];
+
+  /* footer */
+  document.getElementById('footerTs').textContent =
+    'Printed: '+now.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  /* ═══ RANK BAND ═══ */
+  if(rankData && rankData.rank){
+    const r=rankData.rank, tot=rankData.total;
+    const suf=suffix(r), mc=medalClass(r);
+    document.getElementById('rankMedal').className='rank-medal '+mc;
+    document.getElementById('rankPos').textContent=r;
+    document.getElementById('rankSuffix').textContent=suf;
+    document.getElementById('rankMain').textContent=r+suf+' Position out of '+tot+' Students';
+    document.getElementById('rankSub').textContent='Class '+lvl+' · '+(TL[term]||'Full Academic Year');
+    document.getElementById('rsMyAvg').textContent=rankData.myAverage+'%';
+    document.getElementById('rsClsAvg').textContent=rankData.classAverage+'%';
+    document.getElementById('rsTotPts').textContent=rankData.myTotal||'—';
+    document.getElementById('sClassSize').textContent=r+suf+' / '+tot+' students';
+  } else {
+    document.getElementById('rankBand').style.background='linear-gradient(135deg,#374151,#6b7280)';
+    document.getElementById('rankMain').textContent='Rank not available for this period';
+    document.getElementById('rankSub').textContent='Add more marks to calculate ranking';
+    document.getElementById('rankMedal').className='rank-medal normal-medal';
+    document.getElementById('rankPos').textContent='—';
+    document.getElementById('rsMyAvg').textContent='—';
+    document.getElementById('rsClsAvg').textContent='—';
+    document.getElementById('rsTotPts').textContent='—';
+  }
+
+  /* ═══ CONDUCT BAND ═══ */
+  let conductTermScore = null; // score relevant to selected term
+  let conductMax       = 0;
+
+  if(conductData){
+    const termNum = term ? parseInt(term) : null;
+
+    // Build term chips
+    const chips = [1,2,3].map(t=>{
+      const row = conductData.terms.find(r=>r.Term===t);
+      const show = !termNum || termNum===t; // show all chips always, highlight selected
+      const hasScore = !!row;
+      const score = hasScore ? parseFloat(row.Score) : null;
+      const isSelected = termNum===t;
+      const opacity = termNum && !isSelected ? 'opacity:.45;' : '';
+      return`<span class="conduct-term-chip${hasScore?' has-score':''}" style="${opacity}">
+        ${TE[t]||''}T${t}&nbsp;
+        ${hasScore
+          ? `<span class="chip-score">${score}</span><span class="chip-max">/40</span>`
+          : `<span class="chip-max" style="color:rgba(255,255,255,.3);">not given</span>`}
+      </span>`;
+    }).join('');
+    document.getElementById('conductChips').innerHTML = chips;
+
+    // Determine conduct score for this view
+    if(termNum){
+      const row = conductData.terms.find(r=>r.Term===termNum);
+      conductTermScore = row ? parseFloat(row.Score) : 0;
+      conductMax = 40;
+    } else {
+      conductTermScore = conductData.total;
+      conductMax = 120;
+    }
+
+    // Total box
+    const pct = conductMax>0 ? Math.round(conductTermScore/conductMax*100) : 0;
+    const pctCls = pct>=75?'cH':pct>=50?'cM':'cL';
+    document.getElementById('conductTotalVal').textContent = conductTermScore;
+    document.getElementById('conductTotalMax').textContent = '/ '+conductMax;
+    document.getElementById('conductTotalPct').textContent = pct+'%';
+    document.getElementById('conductTotalPct').className   = 'ct-pct '+pctCls;
+  } else {
+    document.getElementById('conductChips').innerHTML =
+      '<span style="color:rgba(255,255,255,.35);font-size:12px;font-style:italic;">No conduct marks recorded yet</span>';
+    document.getElementById('conductTotalVal').textContent='—';
+    document.getElementById('conductTotalPct').textContent='';
+  }
+
+  /* ═══ TABLE ═══ */
+  const tb=document.getElementById('tBody');
+  let academicTotal=0, academicMax=0;
+
+  if(!marks.length){
+    tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);font-style:italic;">No marks recorded for this period.</td></tr>';
+  }else{
+    tb.innerHTML=marks.map((m,i)=>{
+      const g=grade(m.Score);
+      const sc=m.Score>=50?'sp':'sf';
+      return`<tr>
+        <td style="color:var(--muted);font-size:11px;font-weight:600;">${i+1}</td>
+        <td style="font-weight:600;">${m.CourseName}</td>
+        <td style="color:var(--muted);">${m.TeacherName}</td>
+        <td class="tc"><span class="tc-chip">${TE[m.Term]||''}T${m.Term}</span></td>
+        <td class="tc ${sc}">${m.Score}%</td>
+        <td class="tc"><span class="gb g${g}">${g}</span></td>
+        <td class="tc" style="font-weight:700;">${m.Score} / 100</td>
+        <td class="rmk-cell">${rmk(m.Score)}</td>
+      </tr>`;
+    }).join('');
+
+    academicTotal = marks.reduce((a,b)=>a+b.Score,0);
+    academicMax   = marks.length*100;
+    const avg=(academicTotal/marks.length).toFixed(1);
+    tb.innerHTML+=`<tr class="total-row">
+      <td colspan="4" style="text-align:right;padding-right:16px;letter-spacing:.5px;">TOTAL / IKIRENGA</td>
+      <td class="tc">${avg}%</td><td class="tc">—</td>
+      <td class="tc">${academicTotal} / ${academicMax}</td><td>—</td>
+    </tr>`;
+  }
+
+  /* ═══ COMBINED GRAND TOTAL STRIP ═══ */
+  if(marks.length){
+    const condScore = conductTermScore !== null ? conductTermScore : 0;
+    const condMax   = conductMax || 0;
+    const grand     = academicTotal + condScore;
+    const grandMax  = academicMax   + condMax;
+    const grandAvg  = grandMax > 0 ? (grand/grandMax*100).toFixed(1) : '—';
+
+    document.getElementById('cbAcad').textContent    = academicTotal;
+    document.getElementById('cbAcadMax').textContent = 'out of '+academicMax;
+    document.getElementById('cbConduct').textContent    = condScore;
+    document.getElementById('cbConductMax').textContent = condMax>0?'out of '+condMax:'(not given)';
+    document.getElementById('cbGrand').textContent   = grand;
+    document.getElementById('cbGrandMax').textContent= 'out of '+grandMax;
+    document.getElementById('cbAvg').textContent     = grandAvg+(grandAvg!=='—'?'%':'');
+  }
+
+  /* ═══ SUMMARY ═══ */
+  if(marks.length){
+    const sc=marks.map(m=>m.Score);
+    const tot=sc.reduce((a,b)=>a+b,0);
+    const avg=tot/sc.length;
+    const pass=marks.filter(m=>m.Score>=50).length;
+    const fail=marks.length-pass;
+    document.getElementById('smTot').textContent=marks.length;
+    document.getElementById('smPas').textContent=pass;
+    document.getElementById('smFai').textContent=fail;
+    document.getElementById('smHi').textContent=Math.max(...sc)+'%';
+    document.getElementById('smLo').textContent=Math.min(...sc)+'%';
+    document.getElementById('smAv').textContent=avg.toFixed(1)+'%';
+    document.getElementById('smPt').textContent=tot+' / '+(marks.length*100);
+
+    const v=document.getElementById('verdict');
+    if(fail===0){v.textContent='🎉 PROMOTED — Ugezeho!';v.className='verdict vpass';}
+    else if(pass/marks.length>=0.6){v.textContent='✅ PASSED — '+fail+' subject(s) require attention';v.className='verdict vwarn';}
+    else{v.textContent='❌ FAILED — Repeat required';v.className='verdict vfail';}
+
+    document.getElementById('barsBox').innerHTML=
+      marks.slice(0,9).map(m=>{
+        const fc=m.Score>=75?'bH':m.Score>=50?'bM':'bL';
+        const sh=m.CourseName.length>20?m.CourseName.slice(0,18)+'…':m.CourseName;
+        return`<div class="br">
+          <div class="bl2"><span>${sh}</span><span>${m.Score}%</span></div>
+          <div class="btrack"><div class="bfill ${fc}" style="width:${m.Score}%"></div></div>
+        </div>`;
+      }).join('');
+  }
+
+  document.getElementById('loader').style.display='none';
+  document.getElementById('paper').style.display='block';
+}
+
+function changeTerm(v){load(v);}
+
+function grade(s){
+  if(s>=90)return'A';if(s>=80)return'B';if(s>=70)return'C';
+  if(s>=60)return'D';if(s>=50)return'E';return'F';
+}
+function rmk(s){
+  if(s>=90)return'Excellent';if(s>=80)return'Very Good';if(s>=70)return'Good';
+  if(s>=60)return'Satisfactory';if(s>=50)return'Pass';return'Fail — Retake required';
+}
+
+load();
+</script>
+</body>
+</html>

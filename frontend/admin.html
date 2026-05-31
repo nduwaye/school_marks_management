@@ -2,154 +2,620 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard</title>
-<link rel="stylesheet" href="admin-style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin_style.css">
 </head>
-
 <body>
 
-<header class="admin-header">
-<h1>ADMIN DASHBOARD</h1>
-<button class="logout-btn" onclick="logout()">Logout</button>
-</header>
+<div class="header">
+  <h1>🏫 Admin Dashboard</h1>
+  <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+</div>
 
-<div class="dashboard-grid">
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn active"  onclick="switchTab('add',this)">➕ Add New</button>
+  <button class="tab-btn"         onclick="switchTab('teachers',this)">👨‍🏫 Teachers</button>
+  <button class="tab-btn"         onclick="switchTab('students',this)">👥 Students</button>
+  <button class="tab-btn"         onclick="switchTab('attendance',this)">📋 Attendance</button>
+</div>
 
-<!-- TEACHER -->
-<section class="card">
-<h3>Manage Teacher</h3>
-<input id="teacherName" placeholder="Full Name">
-<input id="teacherEmail" placeholder="Email Address">
-<button onclick="addTeacher()">Add Teacher</button>
-</section>
+<!-- ═══ TAB: ADD NEW ═══ -->
+<div class="panel active" id="tab-add">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
 
-<!-- STUDENT -->
-<section class="card">
-<h3>Manage Student</h3>
-<input id="studentName" placeholder="Full Name">
-<input id="studentEmail" placeholder="Email Address">
-<button onclick="addStudent()">Add Student</button>
-</section>
+    <!-- ADD TEACHER -->
+    <div class="card">
+      <div class="card-hd">➕ Add Teacher</div>
+      <div class="card-bd">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" id="teacherName" placeholder="Teacher name…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-control" id="teacherEmail" placeholder="email@school.rw">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Class / Level</label>
+            <select class="form-control" id="teacherLevel">
+              <option value="">-- Select --</option>
+              <option>S1</option><option>S2</option><option>S3</option>
+              <option>S4</option><option>S5</option><option>S6</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addTeacher()">➕ Add Teacher</button>
+      </div>
+    </div>
 
-<!-- COURSE -->
-<section class="card">
-<h3>Manage Course</h3>
-<input id="courseName" placeholder="Course Name">
-<button onclick="addCourse()">Add Course</button>
-</section>
+    <!-- ADD STUDENT -->
+    <div class="card">
+      <div class="card-hd">➕ Add Student</div>
+      <div class="card-bd">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" id="studentName" placeholder="Student name…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-control" id="studentEmail" placeholder="email@school.rw">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Class / Level</label>
+            <select class="form-control" id="studentLevel">
+              <option value="">-- Select --</option>
+              <option>S1</option><option>S2</option><option>S3</option>
+              <option>S4</option><option>S5</option><option>S6</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addStudent()">➕ Add Student</button>
+      </div>
+    </div>
 
-<!-- ASSIGN COURSE -->
-<section class="card">
-<h3>Assign Course</h3>
-<input id="teacherID" placeholder="Teacher ID">
-<input id="courseID" placeholder="Course ID">
-<button onclick="assignCourse()">Assign Now</button>
-</section>
+    <!-- ADD COURSE -->
+    <div class="card">
+      <div class="card-hd">📚 Add Course</div>
+      <div class="card-bd">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label">Course Name</label>
+          <input class="form-control" id="courseName" placeholder="e.g. Mathematics…">
+        </div>
+        <button class="btn btn-primary" onclick="addCourse()">📚 Add Course</button>
+      </div>
+    </div>
 
-<!-- DOD -->
-<section class="card">
-<h3>Manage DOD</h3>
-<input id="dodName" placeholder="Full Name">
-<input id="dodEmail" placeholder="Email Address">
-<button onclick="addDod()">Add DOD</button>
-</section>
+    <!-- ASSIGN COURSE -->
+    <div class="card">
+      <div class="card-hd">🔗 Assign Course to Teacher</div>
+      <div class="card-bd">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Teacher ID</label>
+            <input class="form-control" id="assignTeacherID" placeholder="e.g. 3">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Course ID</label>
+            <input class="form-control" id="assignCourseID" placeholder="e.g. 7">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Class / Level</label>
+            <select class="form-control" id="assignLevel">
+              <option value="">-- Select --</option>
+              <option>S1</option><option>S2</option><option>S3</option>
+              <option>S4</option><option>S5</option><option>S6</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="assignCourse()">🔗 Assign</button>
+      </div>
+    </div>
 
+    <!-- ADD DOD -->
+    <div class="card">
+      <div class="card-hd">🏫 Add DOD</div>
+      <div class="card-bd">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" id="dodName" placeholder="DOD name…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-control" id="dodEmail" placeholder="email@school.rw">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addDod()">🏫 Add DOD</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ TAB: TEACHERS ═══ -->
+<div class="panel" id="tab-teachers">
+  <div class="card">
+    <div class="card-hd">
+      <span>👨‍🏫 All Teachers</span>
+      <span id="teacherCount" style="font-size:11px;opacity:.7;">Loading…</span>
+    </div>
+    <div class="card-bd">
+      <div class="search-bar">
+        <input class="search-input" id="teacherSearch" placeholder="🔍  Search by name or email…"
+          oninput="filterTable('teacherTbody','teacherSearch','teacherLevelFilter')">
+        <select class="filter-sel" id="teacherLevelFilter"
+          onchange="filterTable('teacherTbody','teacherSearch','teacherLevelFilter')">
+          <option value="">All Classes</option>
+          <option>S1</option><option>S2</option><option>S3</option>
+          <option>S4</option><option>S5</option><option>S6</option>
+        </select>
+        <button class="btn btn-success" onclick="loadTeachers()">🔄 Refresh</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Email</th><th>Class</th><th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTbody">
+            <tr class="loading-row"><td colspan="5"><div class="spinner"></div> Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: STUDENTS ═══ -->
+<div class="panel" id="tab-students">
+  <div class="card">
+    <div class="card-hd">
+      <span>👥 All Students</span>
+      <span id="studentCount" style="font-size:11px;opacity:.7;">Loading…</span>
+    </div>
+    <div class="card-bd">
+      <div class="search-bar">
+        <input class="search-input" id="studentSearch" placeholder="🔍  Search by name or email…"
+          oninput="filterTable('studentTbody','studentSearch','studentLevelFilter')">
+        <select class="filter-sel" id="studentLevelFilter"
+          onchange="filterTable('studentTbody','studentSearch','studentLevelFilter')">
+          <option value="">All Classes</option>
+          <option>S1</option><option>S2</option><option>S3</option>
+          <option>S4</option><option>S5</option><option>S6</option>
+        </select>
+        <button class="btn btn-success" onclick="loadStudents()">🔄 Refresh</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Email</th><th>Class</th><th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentTbody">
+            <tr class="loading-row"><td colspan="5"><div class="spinner"></div> Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: ATTENDANCE ═══ -->
+<div class="panel" id="tab-attendance">
+  <div class="card">
+    <div class="card-hd">📋 Student Attendance — Kwitabira kw'Abanyeshuri</div>
+    <div class="card-bd">
+      <div class="class-tabs" id="classTabs">
+        <button class="class-tab" onclick="selectClass('S1',this)">S1</button>
+        <button class="class-tab" onclick="selectClass('S2',this)">S2</button>
+        <button class="class-tab" onclick="selectClass('S3',this)">S3</button>
+        <button class="class-tab" onclick="selectClass('S4',this)">S4</button>
+        <button class="class-tab" onclick="selectClass('S5',this)">S5</button>
+        <button class="class-tab" onclick="selectClass('S6',this)">S6</button>
+      </div>
+      <div id="attPlaceholder" style="color:var(--muted);font-size:14px;font-style:italic;padding:20px 0;">
+        👆 Select a class to view students and record attendance.
+      </div>
+      <div id="attListWrap" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:700;color:var(--navy);" id="attClassLabel">—</div>
+          <div style="font-size:13px;color:var(--muted);" id="attDateLabel"></div>
+        </div>
+        <div class="att-list" id="attList"></div>
+      </div>
+      <div id="attHistWrap" style="margin-top:24px;display:none;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+          color:var(--navy);margin-bottom:8px;">📊 Attendance History — <span id="histClassLabel"></span></div>
+        <div class="att-hist-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="attHistBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EDIT MODAL ═══ -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="editModalTitle">Edit</h3>
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="editId">
+      <input type="hidden" id="editType">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-control" id="editName" placeholder="Full name…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-control" id="editEmail" placeholder="Email address…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Class / Level</label>
+        <select class="form-control" id="editLevel">
+          <option value="">-- Select --</option>
+          <option>S1</option><option>S2</option><option>S3</option>
+          <option>S4</option><option>S5</option><option>S6</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn-save"   onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONFIRM DELETE MODAL ═══ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>Confirm Delete</h3>
+      <button class="modal-close" onclick="closeModal('deleteModal')">✕</button>
+    </div>
+    <div class="confirm-bd">
+      <div class="confirm-icon">🗑️</div>
+      <div class="confirm-msg" id="deleteMsg">Delete this person?</div>
+      <div class="confirm-sub" id="deleteSub">This will also remove all related marks and attendance records.</div>
+    </div>
+    <div class="confirm-ft">
+      <button class="btn-cancel" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()">🗑️ Yes, Delete</button>
+    </div>
+  </div>
 </div>
 
 <script>
+const token = localStorage.getItem('token');
+if(!token) window.location.href='index.html';
 
-const token = localStorage.getItem("token");
-
-function logout(){
-localStorage.removeItem("token");
-window.location.href="index.html";
+/* ── TOAST ── */
+function toast(msg,type='success'){
+  const d=document.createElement('div');
+  d.className='toast '+type;d.textContent=msg;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3200);
 }
 
-// ADD TEACHER
-function addTeacher(){
-fetch('/admin/add-teacher',{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-'Authorization':'Bearer '+token
-},
-body:JSON.stringify({
-name:teacherName.value,
-email:teacherEmail.value
-})
-})
-.then(res=>res.json())
-.then(data=>alert(data.message));
+/* ── TABS ── */
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='teachers') loadTeachers();
+  if(name==='students') loadStudents();
 }
 
-// ADD STUDENT
-function addStudent(){
-fetch('/admin/add-student',{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-'Authorization':'Bearer '+token
-},
-body:JSON.stringify({
-name:studentName.value,
-email:studentEmail.value
-})
-})
-.then(res=>res.json())
-.then(data=>alert(data.message));
+function logout(){localStorage.clear();window.location.href='index.html';}
+
+/* ── GENERIC API ── */
+async function api(method,url,body){
+  const opt={method,headers:{Authorization:'Bearer '+token}};
+  if(body){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body);}
+  const res=await fetch(url,opt);
+  const data=await res.json();
+  return{ok:res.ok,data};
 }
 
-// ADD COURSE
-function addCourse(){
-fetch('/admin/add-course',{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-'Authorization':'Bearer '+token
-},
-body:JSON.stringify({
-courseName:courseName.value
-})
-})
-.then(res=>res.json())
-.then(data=>alert(data.message));
+/* ══════════════════════════════════
+   ADD NEW — original functions
+══════════════════════════════════ */
+async function addTeacher(){
+  const level=document.getElementById('teacherLevel').value;
+  if(!level) return toast('Select a class/level','error');
+  const {ok,data}=await api('POST','/admin/add-teacher',{
+    name:document.getElementById('teacherName').value,
+    email:document.getElementById('teacherEmail').value,level
+  });
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+  if(ok){document.getElementById('teacherName').value='';
+         document.getElementById('teacherEmail').value='';
+         document.getElementById('teacherLevel').value='';}
 }
 
-// ASSIGN COURSE
-function assignCourse(){
-fetch('/admin/assign-course',{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-'Authorization':'Bearer '+token
-},
-body:JSON.stringify({
-teacherID:teacherID.value,
-courseID:courseID.value
-})
-})
-.then(res=>res.json())
-.then(data=>alert(data.message));
+async function addStudent(){
+  const level=document.getElementById('studentLevel').value;
+  if(!level) return toast('Select a class/level','error');
+  const {ok,data}=await api('POST','/admin/add-student',{
+    name:document.getElementById('studentName').value,
+    email:document.getElementById('studentEmail').value,level
+  });
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+  if(ok){document.getElementById('studentName').value='';
+         document.getElementById('studentEmail').value='';
+         document.getElementById('studentLevel').value='';}
 }
 
-// ADD DOD
-function addDod(){
-fetch('/admin/add-dod',{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-'Authorization':'Bearer '+token
-},
-body:JSON.stringify({
-name:dodName.value,
-email:dodEmail.value
-})
-})
-.then(res=>res.json())
-.then(data=>alert(data.message));
+async function addCourse(){
+  const {ok,data}=await api('POST','/admin/add-course',
+    {courseName:document.getElementById('courseName').value});
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+  if(ok) document.getElementById('courseName').value='';
 }
 
+async function assignCourse(){
+  const level=document.getElementById('assignLevel').value;
+  if(!level) return toast('Select a class/level','error');
+  const {ok,data}=await api('POST','/admin/assign-course',{
+    teacherID:document.getElementById('assignTeacherID').value,
+    courseID:document.getElementById('assignCourseID').value,level
+  });
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+}
+
+async function addDod(){
+  const {ok,data}=await api('POST','/admin/add-dod',{
+    name:document.getElementById('dodName').value,
+    email:document.getElementById('dodEmail').value
+  });
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+  if(ok){document.getElementById('dodName').value='';
+         document.getElementById('dodEmail').value='';}
+}
+
+/* ══════════════════════════════════
+   TEACHERS LIST
+══════════════════════════════════ */
+let teachersData=[];
+
+async function loadTeachers(){
+  document.getElementById('teacherTbody').innerHTML=
+    '<tr class="loading-row"><td colspan="5"><div class="spinner"></div> Loading…</td></tr>';
+  const {ok,data}=await api('GET','/admin/teachers');
+  if(!ok){toast('Error loading teachers','error');return;}
+  teachersData=data;
+  document.getElementById('teacherCount').textContent=data.length+' teachers';
+  renderTeachers(data);
+}
+
+function renderTeachers(data){
+  const tbody=document.getElementById('teacherTbody');
+  if(!data.length){
+    tbody.innerHTML='<tr class="empty-row"><td colspan="5">👨‍🏫 No teachers found.</td></tr>';return;
+  }
+  tbody.innerHTML=data.map(t=>`
+    <tr data-name="${t.Name.toLowerCase()}" data-email="${t.Email.toLowerCase()}" data-level="${t.Level||''}">
+      <td style="color:var(--muted);font-weight:600;">${t.TeacherID}</td>
+      <td style="font-weight:700;">${t.Name}</td>
+      <td style="color:var(--muted);">${t.Email}</td>
+      <td><span class="lvl-badge">${t.Level||'—'}</span></td>
+      <td>
+        <div class="act-btns" style="justify-content:center;">
+          <button class="btn-edit" onclick='openEdit("teacher",${JSON.stringify({id:t.TeacherID,name:t.Name,email:t.Email,level:t.Level||""})})'>✏️ Edit</button>
+          <button class="btn-del"  onclick='openDelete("teacher",${t.TeacherID},"${t.Name.replace(/"/g,"&quot;")}","teacher")'>🗑️ Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ══════════════════════════════════
+   STUDENTS LIST
+══════════════════════════════════ */
+let studentsData=[];
+
+async function loadStudents(){
+  document.getElementById('studentTbody').innerHTML=
+    '<tr class="loading-row"><td colspan="5"><div class="spinner"></div> Loading…</td></tr>';
+  const {ok,data}=await api('GET','/admin/students');
+  if(!ok){toast('Error loading students','error');return;}
+  studentsData=data;
+  document.getElementById('studentCount').textContent=data.length+' students';
+  renderStudents(data);
+}
+
+function renderStudents(data){
+  const tbody=document.getElementById('studentTbody');
+  if(!data.length){
+    tbody.innerHTML='<tr class="empty-row"><td colspan="5">👥 No students found.</td></tr>';return;
+  }
+  tbody.innerHTML=data.map(s=>`
+    <tr data-name="${s.Name.toLowerCase()}" data-email="${s.Email.toLowerCase()}" data-level="${s.Level||''}">
+      <td style="color:var(--muted);font-weight:600;">${s.StudentID}</td>
+      <td style="font-weight:700;">${s.Name}</td>
+      <td style="color:var(--muted);">${s.Email}</td>
+      <td><span class="lvl-badge">${s.Level||'—'}</span></td>
+      <td>
+        <div class="act-btns" style="justify-content:center;">
+          <button class="btn-edit" onclick='openEdit("student",${JSON.stringify({id:s.StudentID,name:s.Name,email:s.Email,level:s.Level||""})})'>✏️ Edit</button>
+          <button class="btn-del"  onclick='openDelete("student",${s.StudentID},"${s.Name.replace(/"/g,"&quot;")}","student")'>🗑️ Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ══════════════════════════════════
+   SEARCH / FILTER
+══════════════════════════════════ */
+function filterTable(tbodyId, searchId, levelId){
+  const q    = document.getElementById(searchId).value.toLowerCase();
+  const lvl  = document.getElementById(levelId).value;
+  document.querySelectorAll('#'+tbodyId+' tr[data-name]').forEach(row=>{
+    const name  = row.dataset.name  ||'';
+    const email = row.dataset.email ||'';
+    const level = row.dataset.level ||'';
+    const matchQ   = !q   || name.includes(q) || email.includes(q);
+    const matchLvl = !lvl || level===lvl;
+    row.classList.toggle('hidden', !(matchQ && matchLvl));
+  });
+}
+
+/* ══════════════════════════════════
+   EDIT MODAL
+══════════════════════════════════ */
+function openEdit(type, person){
+  document.getElementById('editType').value  = type;
+  document.getElementById('editId').value    = person.id;
+  document.getElementById('editName').value  = person.name;
+  document.getElementById('editEmail').value = person.email;
+  document.getElementById('editLevel').value = person.level;
+  document.getElementById('editModalTitle').textContent =
+    (type==='teacher'?'✏️ Edit Teacher':'✏️ Edit Student')+' — '+person.name;
+  openModal('editModal');
+}
+
+async function saveEdit(){
+  const type  = document.getElementById('editType').value;
+  const id    = document.getElementById('editId').value;
+  const name  = document.getElementById('editName').value.trim();
+  const email = document.getElementById('editEmail').value.trim();
+  const level = document.getElementById('editLevel').value;
+  if(!name||!email||!level) return toast('All fields required','error');
+  const url = type==='teacher'?`/admin/teacher/${id}`:`/admin/student/${id}`;
+  const {ok,data}=await api('PUT',url,{name,email,level});
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+  if(ok){
+    closeModal('editModal');
+    if(type==='teacher') loadTeachers();
+    else                 loadStudents();
+  }
+}
+
+/* ══════════════════════════════════
+   DELETE MODAL
+══════════════════════════════════ */
+let _deleteType='', _deleteId=0;
+
+function openDelete(type,id,name){
+  _deleteType=type; _deleteId=id;
+  const label=type==='teacher'?'Teacher':'Student';
+  document.getElementById('deleteMsg').textContent=`Delete ${label}: "${name}"?`;
+  document.getElementById('deleteSub').textContent=
+    type==='teacher'
+      ? 'This will also remove all marks and course assignments for this teacher.'
+      : 'This will also remove all marks, conduct marks, and attendance records for this student.';
+  openModal('deleteModal');
+}
+
+async function confirmDelete(){
+  const url=_deleteType==='teacher'
+    ?`/admin/teacher/${_deleteId}`
+    :`/admin/student/${_deleteId}`;
+  const {ok,data}=await api('DELETE',url);
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+  closeModal('deleteModal');
+  if(ok){
+    if(_deleteType==='teacher') loadTeachers();
+    else                        loadStudents();
+  }
+}
+
+/* ══════════════════════════════════
+   MODAL HELPERS
+══════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+// close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)closeModal(o.id);});
+});
+
+/* ══════════════════════════════════
+   ATTENDANCE (admin)
+══════════════════════════════════ */
+let currentAttClass='';
+
+async function selectClass(level,btn){
+  currentAttClass=level;
+  document.querySelectorAll('#classTabs .class-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('attPlaceholder').style.display='none';
+  document.getElementById('attListWrap').style.display='block';
+  document.getElementById('attHistWrap').style.display='block';
+  const now=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('attClassLabel').textContent='Class '+level;
+  document.getElementById('attDateLabel').textContent='📅 '+now;
+  document.getElementById('histClassLabel').textContent='Class '+level;
+  await Promise.all([loadStudentsForAtt(level),loadAttHistory(level)]);
+}
+
+async function loadStudentsForAtt(level){
+  const list=document.getElementById('attList');
+  list.innerHTML='<div style="color:var(--muted);font-size:13px;padding:10px;">Loading…</div>';
+  const {ok,data}=await api('GET','/admin/students-by-class?level='+level);
+  if(!ok||!data.length){
+    list.innerHTML='<div style="color:var(--muted);font-size:13px;padding:10px;font-style:italic;">No students in this class.</div>';
+    return;
+  }
+  list.innerHTML=data.map(s=>`
+    <div class="att-row" id="attrow-${s.StudentID}">
+      <div>
+        <div class="sname">${s.Name}</div>
+        <div class="slevel">ID: ${s.StudentID} · Class ${s.Level}</div>
+      </div>
+      <select class="att-select" id="attst-${s.StudentID}">
+        <option value="Present">✅ Present</option>
+        <option value="Absent">❌ Absent</option>
+        <option value="Late">⏰ Late</option>
+      </select>
+      <button class="att-btn" onclick="saveOneAtt(${s.StudentID},'${s.Name.replace(/'/g,"\\'")}')">Save</button>
+    </div>
+  `).join('');
+}
+
+async function saveOneAtt(studentID,name){
+  const status=document.getElementById('attst-'+studentID).value;
+  const {ok,data}=await api('POST','/admin/attendance/student',{studentID,status});
+  toast((ok?'✅ ':'❌ ')+data.message,ok?'success':'error');
+  if(ok){
+    const btn=document.querySelector('#attrow-'+studentID+' .att-btn');
+    btn.textContent='✅ Saved';btn.classList.add('saved');
+    setTimeout(()=>{btn.textContent='Save';btn.classList.remove('saved');},2500);
+    loadAttHistory(currentAttClass);
+  }
+}
+
+async function loadAttHistory(level){
+  const tbody=document.getElementById('attHistBody');
+  tbody.innerHTML='<tr><td colspan="3" style="color:var(--muted);font-style:italic;padding:10px;">Loading…</td></tr>';
+  const {ok,data}=await api('GET','/admin/attendance/students?level='+level);
+  if(!ok||!data.length){
+    tbody.innerHTML='<tr><td colspan="3" style="color:var(--muted);font-style:italic;padding:10px;">No records yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML=data.map(a=>{
+    const badge=a.Status==='Present'?'badge-present':a.Status==='Absent'?'badge-absent':'badge-late';
+    return`<tr>
+      <td style="font-weight:600;">${a.Name}</td>
+      <td>${new Date(a.Date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td>
+      <td><span class="${badge}">${a.Status}</span></td>
+    </tr>`;
+  }).join('');
+}
 </script>
-
 </body>
 </html>

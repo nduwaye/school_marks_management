@@ -4,24 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard | School Management System</title>
-    <!-- Google Fonts for better typography -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- Link to CSS file -->
     <link rel="stylesheet" href="student_style.css">
 </head>
 <body>
     <div class="dashboard-container">
-        <!-- Header with navigation -->
+        <!-- Header -->
         <header class="dashboard-header">
             <div class="header-left">
                 <div class="logo">
                     <i class="fas fa-graduation-cap"></i>
-                    <span>Student Portal|Dashboard</span>
+                    <span>Student Portal | Dashboard</span>
                 </div>
             </div>
             <div class="header-right">
+                <!-- Class Badge -->
+                <div id="classBadge" style="
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    background: rgba(255,255,255,0.15);
+                    border: 1px solid rgba(255,255,255,0.3);
+                    border-radius: 20px;
+                    padding: 6px 14px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: white;
+                    margin-right: 8px;
+                ">
+                    <i class="fas fa-school"></i>
+                    <span id="classDisplay">Loading...</span>
+                </div>
                 <div class="user-info" id="userInfo">
                     <i class="fas fa-user-circle"></i>
                     <span id="studentNameDisplay">Loading...</span>
@@ -38,8 +52,15 @@
             <!-- Welcome banner -->
             <div class="welcome-banner">
                 <div class="banner-content">
-                    <h1>Welcome back, <span id="studentNameWelcome">Student</span>! </h1>
-                    <p>Check your academic progress and marks below</p>
+                    <h1>Welcome back, <span id="studentNameWelcome">Student</span>! 👋</h1>
+                    <p>
+                        Class: <strong id="studentLevelWelcome" style="
+                            background: rgba(255,255,255,0.25);
+                            padding: 2px 10px;
+                            border-radius: 12px;
+                        ">--</strong>
+                        &nbsp;·&nbsp; Check your academic progress and marks below
+                    </p>
                 </div>
                 <div class="banner-illustration">
                     <i class="fas fa-chart-line"></i>
@@ -48,6 +69,15 @@
 
             <!-- Stats cards -->
             <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">My Class</span>
+                        <span class="stat-value" id="myClass">--</span>
+                    </div>
+                </div>
                 <div class="stat-card">
                     <div class="stat-icon">
                         <i class="fas fa-book-open"></i>
@@ -86,11 +116,30 @@
                 </div>
             </div>
 
-            <!-- Main content card -->
+            <!-- Marks card -->
             <div class="content-card">
                 <div class="card-header">
                     <h3><i class="fas fa-clipboard-list"></i> My Academic Results</h3>
                     <div class="header-actions">
+                        <button onclick="window.location.href='report.html'" style="
+                            display: inline-flex; align-items: center; gap: 7px;
+                            padding: 8px 18px;
+                            background: linear-gradient(135deg, #0b2545, #1361a8);
+                            color: white; border: none; border-radius: 10px;
+                            font-size: 13px; font-weight: 700; cursor: pointer;
+                            box-shadow: 0 3px 12px rgba(19,97,168,0.35);
+                            transition: transform 0.15s, box-shadow 0.15s;
+                            font-family: 'Inter', sans-serif;
+                        " onmouseover="this.style.transform='translateY(-2px)'"
+                           onmouseout="this.style.transform='translateY(0)'">
+                            🖨️ Print Report Card
+                        </button>
+                        <select id="termFilter" class="sort-select" style="border:2px solid #e0f2fe; color:#0369a1; font-weight:600;">
+                            <option value="">🗂 All Terms</option>
+                            <option value="1">📘 Term 1 — Igihembwe 1</option>
+                            <option value="2">📗 Term 2 — Igihembwe 2</option>
+                            <option value="3">📙 Term 3 — Igihembwe 3</option>
+                        </select>
                         <div class="search-box">
                             <i class="fas fa-search"></i>
                             <input type="text" id="searchMarks" placeholder="Search courses...">
@@ -103,7 +152,6 @@
                     </div>
                 </div>
 
-                <!-- Marks list container -->
                 <div id="marksList" class="marks-list">
                     <div class="loading-state">
                         <div class="spinner"></div>
@@ -113,16 +161,13 @@
             </div>
         </main>
 
-        <!-- Footer -->
         <footer class="dashboard-footer">
             <p>&copy; 2026 School Management System. All rights reserved.</p>
         </footer>
     </div>
 
-    <!-- Toast notification container -->
     <div id="toastContainer" class="toast-container"></div>
 
-    <!-- JavaScript -->
     <script src="student.js"></script>
 </body>
 </html>

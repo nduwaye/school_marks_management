@@ -1,426 +1,1513 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DOD Attendance Dashboard | Urubuto Style</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="dod_style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOD Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#06153a;--blue:#0e3f8a;--blue2:#1a5eb8;
+  --gold:#d4a017;
+  --green:#155724;--greenbg:#d4edda;--greenborder:#a3d9a5;
+  --red:#721c24;--redbg:#f8d7da;--redborder:#f5b8bc;
+  --amber:#7d4e00;--amberbg:#fff3cd;--amberborder:#fde68a;
+  --border:#c5d3e8;--lightbg:#f0f5fc;--muted:#5a6e8a;
+  --text:#0d1b2e;
+}
+body{font-family:'Inter',sans-serif;background:#eef3fa;color:var(--text);min-height:100vh;}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  padding:16px 32px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 4px 24px rgba(6,21,58,.28);
+}
+.header h1{color:#fff;font-size:19px;font-weight:800;letter-spacing:.4px;flex:1;margin:0;}
+.user-badge{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
+  border-radius:8px;padding:6px 14px;color:#fff;font-size:13px;font-weight:600;}
+.logout-btn{background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.28);
+  border-radius:8px;color:#fff;padding:7px 16px;font-weight:700;cursor:pointer;
+  font-size:13px;font-family:inherit;transition:background .15s;}
+.logout-btn:hover{background:rgba(255,255,255,.23);}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;padding:22px 32px 0;}
+.stat-card{background:#fff;border-radius:12px;padding:16px 20px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 2px 12px rgba(6,21,58,.08);border:1.5px solid var(--border);}
+.stat-icon{font-size:26px;width:48px;height:48px;background:var(--lightbg);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stat-content h4{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);margin:0 0 3px;}
+.stat-number{font-size:24px;font-weight:800;color:var(--navy);}
+
+/* ── TABS ── */
+.tabs-bar{display:flex;gap:0;padding:22px 32px 0;}
+.tab-btn{padding:10px 24px;border:2px solid var(--border);
+  font-size:13px;font-weight:700;cursor:pointer;background:#fff;
+  color:var(--muted);font-family:inherit;transition:all .15s;}
+.tab-btn:first-child{border-radius:10px 0 0 10px;}
+.tab-btn:last-child {border-radius:0 10px 10px 0;}
+.tab-btn+.tab-btn{border-left:none;}
+.tab-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* ── PANEL ── */
+.panel{display:none;padding:22px 32px 40px;}
+.panel.active{display:block;}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:14px;
+  box-shadow:0 4px 20px rgba(6,21,58,.09);border:1.5px solid var(--border);overflow:hidden;
+  margin-bottom:20px;}
+.card-hd{background:var(--navy);color:#fff;padding:12px 22px;
+  font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;}
+.card-bd{padding:20px 22px;}
+
+/* ── CLASS SELECTOR ── */
+.class-selector{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;
+}
+.class-selector label{
+  font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;
+}
+.class-tab{
+  padding:8px 20px;border:2px solid var(--border);border-radius:9px;
+  font-size:13px;font-weight:700;cursor:pointer;background:#fff;
+  color:var(--navy);font-family:inherit;transition:all .15s;
+}
+.class-tab:hover{border-color:var(--blue);background:var(--lightbg);}
+.class-tab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* ── DATE BAR ── */
+.date-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--lightbg);border:1.5px solid var(--border);border-radius:10px;
+  padding:10px 16px;margin-bottom:16px;
+}
+.date-bar .db-class{font-size:15px;font-weight:800;color:var(--navy);}
+.date-bar .db-date{font-size:12px;color:var(--muted);font-weight:600;}
+.date-bar .db-count{
+  font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;
+  background:var(--greenbg);color:var(--green);
+}
+
+/* ── ROSTER TABLE ── */
+.roster-wrap{overflow-x:auto;}
+table.roster{width:100%;border-collapse:collapse;}
+table.roster thead th{
+  background:var(--navy);color:#fff;padding:10px 14px;
+  font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  text-align:left;
+}
+table.roster thead th:last-child{text-align:center;}
+table.roster tbody tr{transition:background .1s;}
+table.roster tbody tr:nth-child(odd) {background:#fafcff;}
+table.roster tbody tr:nth-child(even){background:var(--lightbg);}
+table.roster tbody tr:hover{background:#e8f0fc;}
+table.roster tbody td{
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  font-size:13.5px;vertical-align:middle;
+}
+.student-num{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--navy);color:#fff;
+  font-size:12px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.student-name{font-weight:700;color:var(--navy);}
+.student-id{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── STATUS TOGGLE ── */
+.status-toggle{display:flex;gap:6px;justify-content:center;}
+.st-btn{
+  padding:7px 16px;border-radius:8px;border:2px solid var(--border);
+  font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
+  background:#fff;color:var(--muted);transition:all .15s;white-space:nowrap;
+}
+.st-btn:hover{transform:scale(1.04);}
+.st-btn.present{background:var(--greenbg);color:var(--green);border-color:var(--greenborder);}
+.st-btn.absent {background:var(--redbg)  ;color:var(--red)  ;border-color:var(--redborder);}
+.st-btn.late   {background:var(--amberbg);color:var(--amber);border-color:var(--amberborder);}
+
+/* saved tick animation */
+.saved-tick{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:700;color:var(--green);
+  background:var(--greenbg);border:1.5px solid var(--greenborder);
+  border-radius:8px;padding:6px 14px;
+  animation:popIn .25s;
+}
+@keyframes popIn{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* ── SAVE ALL BTN ── */
+.save-all-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:18px;padding-top:16px;border-top:2px dashed var(--border);
+  flex-wrap:wrap;gap:10px;
+}
+.save-all-btn{
+  padding:11px 32px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),var(--navy));
+  color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 16px rgba(14,63,138,.3);transition:transform .15s,box-shadow .15s;
+}
+.save-all-btn:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(14,63,138,.4);}
+.save-all-btn:active{transform:scale(.97);}
+.save-all-btn:disabled{background:#aac0dc;cursor:not-allowed;transform:none;box-shadow:none;}
+.pending-label{font-size:13px;color:var(--muted);font-weight:600;}
+
+/* ── HISTORY TABLE ── */
+table.hist{width:100%;border-collapse:collapse;font-size:13px;}
+table.hist thead th{background:var(--navy);color:#fff;padding:9px 13px;
+  font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;text-align:left;}
+table.hist tbody tr:nth-child(odd){background:#fafcff;}
+table.hist tbody tr:nth-child(even){background:var(--lightbg);}
+table.hist tbody td{padding:9px 13px;border-bottom:1px solid var(--border);font-weight:500;}
+
+/* ── FORM ── */
+.form-group{margin-bottom:13px;}
+.form-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:5px;display:block;}
+.form-control{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:13px;font-weight:500;outline:none;font-family:inherit;background:#fff;transition:border .15s;}
+.form-control:focus{border-color:var(--blue);}
+.btn-primary{width:100%;padding:11px;
+  background:linear-gradient(135deg,var(--blue),var(--navy));
+  color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:800;
+  cursor:pointer;font-family:inherit;margin-top:4px;
+  transition:transform .15s,box-shadow .15s;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(14,63,138,.3);}
+
+/* ── CONDUCT ── */
+.conduct-info{background:var(--lightbg);border:1.5px solid var(--border);
+  border-radius:10px;padding:14px 16px;margin-top:12px;}
+.ci-row{display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;padding:5px 0;border-bottom:1px dashed #d0dff0;}
+.ci-row:last-child{border-bottom:none;}
+.ci-l{color:var(--muted);font-weight:500;}
+.ci-v{font-weight:800;color:var(--navy);}
+
+.sc-badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:800;}
+.sc-H{background:var(--greenbg);color:var(--green);}
+.sc-M{background:var(--amberbg);color:var(--amber);}
+.sc-L{background:var(--redbg);color:var(--red);}
+
+.badge-present{padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;
+  background:var(--greenbg);color:var(--green);}
+.badge-absent {padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;
+  background:var(--redbg);color:var(--red);}
+.badge-late   {padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;
+  background:var(--amberbg);color:var(--amber);}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:18px;right:18px;z-index:9999;padding:12px 22px;
+  border-radius:10px;font-weight:700;font-size:14px;
+  box-shadow:0 4px 20px rgba(0,0,0,.15);animation:slideIn .3s;}
+.toast.success{background:var(--greenbg);color:var(--green);border:1.5px solid var(--greenborder);}
+.toast.error  {background:var(--redbg);color:var(--red);border:1.5px solid var(--redborder);}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+/* ── EMPTY / LOADER ── */
+.placeholder{padding:32px;text-align:center;color:var(--muted);font-size:14px;font-style:italic;}
+.spinner-row{padding:24px;text-align:center;}
+.spinner{display:inline-block;width:32px;height:32px;border:3px solid var(--border);
+  border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* teacher select row */
+.teacher-att-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;
+  background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;}
+.t-name{font-weight:700;font-size:14px;color:var(--navy);}
+.t-sub{font-size:11px;color:var(--muted);}
+
+/* ── HISTORY ENHANCEMENTS ── */
+.hist-stat-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:20px;font-size:12px;font-weight:800;
+  border:1.5px solid rgba(0,0,0,.07);
+  animation:popIn .3s;
+}
+.hist-lvl-btn{
+  padding:5px 14px;border:1.5px solid var(--border);border-radius:7px;
+  font-size:12px;font-weight:700;cursor:pointer;background:#fff;
+  color:var(--muted);font-family:inherit;transition:all .15s;
+}
+.hist-lvl-btn:hover{border-color:var(--blue);color:var(--navy);}
+.hist-lvl-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+table.hist thead th{background:var(--navy);color:#fff;padding:9px 13px;
+  font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;text-align:left;}
+table.hist tbody tr td:first-child{color:var(--muted);font-size:12px;font-weight:700;width:36px;}
+table.hist tbody tr.hist-hidden{display:none;}
+
+@media(max-width:680px){
+  #hist-level-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;}
+}
+
+</style>
 </head>
 <body>
-    <!-- Header -->
-    <div class="dashboard-header">
-        <h1>DOD Attendance Dashboard</h1>
-        <div class="user-badge" id="userInfo">
-            <i>👤</i>
-            <span>Loading...</span>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🏫 DOD Dashboard</h1>
+  <div class="user-badge" id="userInfo">👤 DOD</div>
+  <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-content"><h4>Total Students</h4>
+      <div class="stat-number" id="totalStudents">—</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">👨‍🏫</div>
+    <div class="stat-content"><h4>Total Teachers</h4>
+      <div class="stat-number" id="totalTeachers">—</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📊</div>
+    <div class="stat-content"><h4>Attendance Today</h4>
+      <div class="stat-number" id="todayCount">—</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⭐</div>
+    <div class="stat-content"><h4>Conduct Marks</h4>
+      <div class="stat-number" id="conductCount">—</div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab('student-att',this)">📋 Student Attendance</button>
+  <button class="tab-btn" onclick="switchTab('teacher-att',this)">👨‍🏫 Teacher Attendance</button>
+  <button class="tab-btn" onclick="switchTab('conduct',this)">⭐ Imyitwarire</button>
+  <button class="tab-btn" onclick="switchTab('history',this)">📊 History</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 1 — STUDENT ATTENDANCE BY CLASS
+════════════════════════════════════════ -->
+<div class="panel active" id="tab-student-att">
+  <div class="card">
+    <div class="card-hd">📋 Student Attendance — Kwitabira kw'Abanyeshuri</div>
+    <div class="card-bd">
+
+      <!-- Class selector -->
+      <div class="class-selector">
+        <label>Select Class:</label>
+        <button class="class-tab" onclick="selectClass('S1',this)">S1</button>
+        <button class="class-tab" onclick="selectClass('S2',this)">S2</button>
+        <button class="class-tab" onclick="selectClass('S3',this)">S3</button>
+        <button class="class-tab" onclick="selectClass('S4',this)">S4</button>
+        <button class="class-tab" onclick="selectClass('S5',this)">S5</button>
+        <button class="class-tab" onclick="selectClass('S6',this)">S6</button>
+      </div>
+
+      <!-- Placeholder before class selected -->
+      <div id="att-placeholder" class="placeholder">
+        👆 Hitamo ishuri / Select a class above to load students
+      </div>
+
+      <!-- Roster section -->
+      <div id="att-roster-section" style="display:none;">
+
+        <!-- Date bar -->
+        <div class="date-bar">
+          <div class="db-class" id="roster-class-label">—</div>
+          <div class="db-date" id="roster-date-label">—</div>
+          <div class="db-count" id="roster-marked-count">0 marked</div>
         </div>
-        <button class="logout-btn" onclick="logout()">
-            <i>🚪</i> Logout
+
+        <!-- Roster table -->
+        <div class="roster-wrap">
+          <table class="roster">
+            <thead>
+              <tr>
+                <th style="width:46px;">#</th>
+                <th>Student Name</th>
+                <th style="text-align:center;">Status — Uko Yitabiriye</th>
+              </tr>
+            </thead>
+            <tbody id="roster-body">
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Save all bar -->
+        <div class="save-all-bar">
+          <span class="pending-label" id="pending-label">Click a status button for each student</span>
+          <button class="save-all-btn" id="save-all-btn" onclick="saveAllAttendance()" disabled>
+            💾 Save All Attendance
+          </button>
+        </div>
+
+      </div><!-- /roster-section -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 2 — TEACHER ATTENDANCE
+════════════════════════════════════════ -->
+<div class="panel" id="tab-teacher-att">
+  <div class="card">
+    <div class="card-hd">👨‍🏫 Teacher Attendance — Kwitabira kw'Abarimu</div>
+    <div class="card-bd">
+
+      <div id="teacher-att-list">
+        <div class="spinner-row"><div class="spinner"></div></div>
+      </div>
+
+      <div class="save-all-bar" id="teacher-save-bar" style="display:none;">
+        <span class="pending-label" id="teacher-pending-label">Mark each teacher's status</span>
+        <button class="save-all-btn" id="save-teachers-btn" onclick="saveAllTeacherAtt()" disabled>
+          💾 Save All Teacher Attendance
         </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 3 — CONDUCT / IMYITWARIRE
+════════════════════════════════════════ -->
+<div class="panel" id="tab-conduct">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+
+    <!-- Give mark -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-hd">⭐ Give Conduct Mark — Amanota y'Imyitwarire</div>
+      <div class="card-bd">
+        <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fde68a;
+          border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:12px;line-height:1.7;">
+          <strong style="color:var(--amber);">📌 Amabwiriza:</strong><br>
+          • Igihembwe kimwe: max <strong>40 pts</strong><br>
+          • Umwaka wose: max <strong>120 pts</strong> (3 × 40)
+        </div>
+        <div class="form-group">
+          <label class="form-label">Filter by Class</label>
+          <select class="form-control" onchange="loadStudentsForConduct(this.value)">
+            <option value="">— All —</option>
+            <option value="S1">S1</option><option value="S2">S2</option>
+            <option value="S3">S3</option><option value="S4">S4</option>
+            <option value="S5">S5</option><option value="S6">S6</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Select Student</label>
+          <select id="conductStudent" class="form-control" onchange="loadStudentConduct(this.value)">
+            <option value="">Loading…</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Term — Igihembwe</label>
+          <select id="conductTerm" class="form-control">
+            <option value="1">📘 Term 1</option>
+            <option value="2">📗 Term 2</option>
+            <option value="3">📙 Term 3</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Score (0 – 40)</label>
+          <input type="number" id="conductScore" min="0" max="40" step="0.5"
+            class="form-control" placeholder="Enter score out of 40…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Note (optional)</label>
+          <input type="text" id="conductNote" class="form-control"
+            placeholder="Igisobanuro cy'imyitwarire…">
+        </div>
+        <button class="btn-primary" onclick="saveConductMark()">⭐ Save Conduct Mark</button>
+      </div>
     </div>
 
-    <!-- Statistics -->
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon">👥</div>
-            <div class="stat-content">
-                <h4>Total Students</h4>
-                <div class="stat-number" id="totalStudents">0</div>
-            </div>
+    <!-- Summary -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-hd">📋 Student Conduct Summary</div>
+      <div class="card-bd" id="conductSummary">
+        <p class="placeholder" style="padding:20px 0;">Select a student on the left.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- All marks table -->
+  <div class="card">
+    <div class="card-hd">📊 All Conduct Marks</div>
+    <div class="card-bd">
+      <div class="class-selector" id="conductFilterTabs">
+        <label>Filter:</label>
+        <button class="class-tab active" onclick="loadAllConduct('',this)">All</button>
+        <button class="class-tab" onclick="loadAllConduct('S1',this)">S1</button>
+        <button class="class-tab" onclick="loadAllConduct('S2',this)">S2</button>
+        <button class="class-tab" onclick="loadAllConduct('S3',this)">S3</button>
+        <button class="class-tab" onclick="loadAllConduct('S4',this)">S4</button>
+        <button class="class-tab" onclick="loadAllConduct('S5',this)">S5</button>
+        <button class="class-tab" onclick="loadAllConduct('S6',this)">S6</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="hist" id="conductTable">
+          <thead><tr>
+            <th>Student</th><th>Class</th>
+            <th>Term 1 / 40</th><th>Term 2 / 40</th><th>Term 3 / 40</th>
+            <th>Total / 120</th><th>Note</th>
+          </tr></thead>
+          <tbody id="conductTableBody">
+            <tr><td colspan="7" class="placeholder">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 4 — HISTORY
+════════════════════════════════════════ -->
+<div class="panel" id="tab-history">
+
+  <!-- ── STUDENT HISTORY ── -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-hd">👥 Student Attendance Records — Amateka y'Abanyeshuri</div>
+    <div class="card-bd">
+
+      <!-- Summary stat pills -->
+      <div id="hist-student-stats" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <div class="hist-stat-pill" id="hsp-total"  style="background:#eef3fa;color:var(--navy);">⏳ Loading…</div>
+      </div>
+
+      <!-- Filters row -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <!-- Level filter tabs -->
+        <div style="display:flex;gap:4px;flex-wrap:wrap;" id="hist-level-tabs">
+          <button class="hist-lvl-btn active" onclick="filterHistStudents('',this)">All</button>
+          <button class="hist-lvl-btn" onclick="filterHistStudents('S1',this)">S1</button>
+          <button class="hist-lvl-btn" onclick="filterHistStudents('S2',this)">S2</button>
+          <button class="hist-lvl-btn" onclick="filterHistStudents('S3',this)">S3</button>
+          <button class="hist-lvl-btn" onclick="filterHistStudents('S4',this)">S4</button>
+          <button class="hist-lvl-btn" onclick="filterHistStudents('S5',this)">S5</button>
+          <button class="hist-lvl-btn" onclick="filterHistStudents('S6',this)">S6</button>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">👨‍🏫</div>
-            <div class="stat-content">
-                <h4>Total Teachers</h4>
-                <div class="stat-number" id="totalTeachers">0</div>
-            </div>
+        <!-- Status filter -->
+        <select id="hist-status-filter" onchange="applyHistFilters()" style="
+          padding:7px 28px 7px 10px;border:1.5px solid var(--border);border-radius:8px;
+          font-size:12px;font-weight:700;font-family:inherit;background:#fff;
+          color:var(--navy);cursor:pointer;outline:none;">
+          <option value="">All Status</option>
+          <option value="Present">✅ Present</option>
+          <option value="Absent">❌ Absent</option>
+          <option value="Late">⏰ Late</option>
+        </select>
+        <!-- Sort -->
+        <select id="hist-sort" onchange="applyHistFilters()" style="
+          padding:7px 28px 7px 10px;border:1.5px solid var(--border);border-radius:8px;
+          font-size:12px;font-weight:700;font-family:inherit;background:#fff;
+          color:var(--navy);cursor:pointer;outline:none;">
+          <option value="class">🏫 Sort: Class</option>
+          <option value="name">🔤 Sort: Name</option>
+          <option value="date">📅 Sort: Date</option>
+        </select>
+        <!-- Search -->
+        <input id="hist-student-search" type="text" placeholder="🔍 Search name…"
+          oninput="applyHistFilters()"
+          style="flex:1;min-width:160px;padding:7px 12px;border:1.5px solid var(--border);
+          border-radius:8px;font-size:13px;font-family:inherit;outline:none;background:#fff;">
+      </div>
+
+      <!-- Table -->
+      <div style="overflow-x:auto;border-radius:10px;border:1.5px solid var(--border);">
+        <table class="hist" id="histStudentTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Class</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="histStudentBody">
+            <tr><td colspan="6" class="placeholder">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="hist-student-count-label" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:right;"></div>
+    </div>
+  </div>
+
+  <!-- ── TEACHER HISTORY ── -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-hd">👨‍🏫 Teacher Attendance Records — Amateka y'Abarimu</div>
+    <div class="card-bd">
+
+      <!-- Summary stat pills -->
+      <div id="hist-teacher-stats" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <div class="hist-stat-pill" style="background:#eef3fa;color:var(--navy);">⏳ Loading…</div>
+      </div>
+
+      <!-- Filters row -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <select id="hist-teacher-status" onchange="applyTeacherHistFilters()" style="
+          padding:7px 28px 7px 10px;border:1.5px solid var(--border);border-radius:8px;
+          font-size:12px;font-weight:700;font-family:inherit;background:#fff;
+          color:var(--navy);cursor:pointer;outline:none;">
+          <option value="">All Status</option>
+          <option value="Present">✅ Present</option>
+          <option value="Absent">❌ Absent</option>
+          <option value="Late">⏰ Late</option>
+        </select>
+        <input id="hist-teacher-search" type="text" placeholder="🔍 Search name…"
+          oninput="applyTeacherHistFilters()"
+          style="flex:1;min-width:160px;padding:7px 12px;border:1.5px solid var(--border);
+          border-radius:8px;font-size:13px;font-family:inherit;outline:none;background:#fff;">
+      </div>
+
+      <!-- Table -->
+      <div style="overflow-x:auto;border-radius:10px;border:1.5px solid var(--border);">
+        <table class="hist" id="histTeacherTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="histTeacherBody">
+            <tr><td colspan="5" class="placeholder">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="hist-teacher-count-label" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:right;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     EDIT ATTENDANCE MODAL
+══════════════════════════════════════════ -->
+<div id="editAttModal" style="display:none;position:fixed;inset:0;z-index:999;
+  background:rgba(6,21,58,.55);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;
+    box-shadow:0 20px 60px rgba(6,21,58,.3);overflow:hidden;
+    animation:popIn .2s ease;">
+    <div style="background:linear-gradient(135deg,var(--navy),var(--blue));
+      padding:16px 22px;display:flex;align-items:center;justify-content:space-between;">
+      <span style="color:#fff;font-size:15px;font-weight:800;">✏️ Edit Attendance</span>
+      <button onclick="closeEditModal()" style="background:rgba(255,255,255,.15);border:none;
+        color:#fff;width:28px;height:28px;border-radius:6px;font-size:16px;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div style="padding:22px;">
+      <input type="hidden" id="editAttId">
+      <input type="hidden" id="editAttType">
+      <div style="margin-bottom:6px;font-size:11px;font-weight:800;letter-spacing:1px;
+        text-transform:uppercase;color:var(--muted);">Student / Teacher</div>
+      <div id="editAttName" style="font-size:15px;font-weight:800;color:var(--navy);
+        margin-bottom:18px;padding:10px 14px;background:var(--lightbg);
+        border-radius:8px;border:1.5px solid var(--border);"></div>
+
+      <div style="margin-bottom:6px;font-size:11px;font-weight:800;letter-spacing:1px;
+        text-transform:uppercase;color:var(--muted);">New Status</div>
+      <div style="display:flex;gap:8px;margin-bottom:22px;">
+        <button class="est-btn" onclick="selectEditStatus('Present',this)"
+          style="flex:1;padding:10px;border-radius:9px;border:2px solid var(--greenborder);
+          background:var(--greenbg);color:var(--green);font-weight:800;font-size:13px;
+          cursor:pointer;font-family:inherit;transition:all .15s;">✅ Present</button>
+        <button class="est-btn" onclick="selectEditStatus('Absent',this)"
+          style="flex:1;padding:10px;border-radius:9px;border:2px solid var(--redborder);
+          background:var(--redbg);color:var(--red);font-weight:800;font-size:13px;
+          cursor:pointer;font-family:inherit;transition:all .15s;">❌ Absent</button>
+        <button class="est-btn" onclick="selectEditStatus('Late',this)"
+          style="flex:1;padding:10px;border-radius:9px;border:2px solid var(--amberborder);
+          background:var(--amberbg);color:var(--amber);font-weight:800;font-size:13px;
+          cursor:pointer;font-family:inherit;transition:all .15s;">⏰ Late</button>
+      </div>
+      <input type="hidden" id="editAttStatus">
+
+      <div style="display:flex;gap:10px;">
+        <button onclick="closeEditModal()" style="flex:1;padding:10px;border-radius:9px;
+          border:1.5px solid var(--border);background:#fff;color:var(--muted);
+          font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">Cancel</button>
+        <button onclick="saveEditAttendance()" style="flex:1;padding:10px;border-radius:9px;
+          border:none;background:linear-gradient(135deg,var(--blue),var(--navy));
+          color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;
+          box-shadow:0 4px 14px rgba(14,63,138,.3);">💾 Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DELETE CONFIRM MODAL
+══════════════════════════════════════════ -->
+<div id="deleteAttModal" style="display:none;position:fixed;inset:0;z-index:999;
+  background:rgba(6,21,58,.55);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:380px;
+    box-shadow:0 20px 60px rgba(6,21,58,.3);overflow:hidden;animation:popIn .2s ease;">
+    <div style="background:linear-gradient(135deg,#c0392b,#e74c3c);
+      padding:16px 22px;display:flex;align-items:center;justify-content:space-between;">
+      <span style="color:#fff;font-size:15px;font-weight:800;">🗑️ Confirm Delete</span>
+      <button onclick="closeDeleteModal()" style="background:rgba(255,255,255,.15);border:none;
+        color:#fff;width:28px;height:28px;border-radius:6px;font-size:16px;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div style="padding:24px;text-align:center;">
+      <div style="font-size:40px;margin-bottom:12px;">🗑️</div>
+      <div style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:8px;"
+        id="deleteAttMsg">Delete this record?</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:22px;line-height:1.6;">
+        Ibi ntibisubizwa inyuma — This action cannot be undone.
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="closeDeleteModal()" style="flex:1;padding:10px;border-radius:9px;
+          border:1.5px solid var(--border);background:#fff;color:var(--muted);
+          font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">Cancel</button>
+        <button onclick="confirmDeleteAttendance()" style="flex:1;padding:10px;border-radius:9px;
+          border:none;background:linear-gradient(135deg,#c0392b,#e74c3c);
+          color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;
+          box-shadow:0 4px 14px rgba(192,57,43,.35);">🗑️ Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DUPLICATE ATTENDANCE WARNING MODAL
+══════════════════════════════════════════ -->
+<div id="dupAttModal" style="display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(6,21,58,.6);backdrop-filter:blur(5px);
+  align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:440px;
+    box-shadow:0 24px 70px rgba(6,21,58,.35);overflow:hidden;animation:popIn .22s ease;">
+
+    <!-- Header — warning red -->
+    <div style="background:linear-gradient(135deg,#b7410e,#e74c3c);
+      padding:18px 24px;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:28px;line-height:1;">⚠️</span>
+      <div>
+        <div style="color:#fff;font-size:15px;font-weight:800;line-height:1.2;">
+          Attendance Irabayeho Uyu Munsi!
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">📊</div>
-            <div class="stat-content">
-                <h4>Today's Attendance</h4>
-                <div class="stat-number" id="todayCount">0</div>
-            </div>
+        <div style="color:rgba(255,255,255,.8);font-size:12px;margin-top:3px;">
+          Today's attendance already recorded
         </div>
+      </div>
     </div>
 
-    <!-- Main Grid -->
-    <div class="dashboard-grid">
-        <!-- Student Attendance Card -->
-        <div class="card">
-            <div class="card-header">
-                <i>📝</i>
-                <h3>Record Student Attendance</h3>
-            </div>
-            <div class="card-body">
-                <div class="form-group">
-                    <select id="studentSelect" class="form-control">
-                        <option value="">Select student...</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <select id="studentStatus" class="form-control">
-                        <option value="Present">Present</option>
-                        <option value="Absent">Absent</option>
-                        <option value="Late">Late</option>
-                    </select>
-                </div>
-                <button class="btn" onclick="saveStudent()">
-                    <i>💾</i> Save Attendance
-                </button>
-            </div>
-        </div>
+    <!-- Body -->
+    <div style="padding:22px 24px;">
+      <div id="dupAttMsg" style="
+        background:#fff8f0;border:1.5px solid #fde8d8;border-radius:10px;
+        padding:14px 16px;font-size:13.5px;line-height:1.7;color:#7d3c00;
+        margin-bottom:18px;font-weight:600;"></div>
 
-        <!-- Teacher Attendance Card -->
-        <div class="card">
-            <div class="card-header">
-                <i>📋</i>
-                <h3>Record Teacher Attendance</h3>
-            </div>
-            <div class="card-body">
-                <div class="form-group">
-                    <select id="teacherSelect" class="form-control">
-                        <option value="">Select teacher...</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <select id="teacherStatus" class="form-control">
-                        <option value="Present">Present</option>
-                        <option value="Absent">Absent</option>
-                        <option value="Late">Late</option>
-                    </select>
-                </div>
-                <button class="btn" onclick="saveTeacher()">
-                    <i>💾</i> Save Attendance
-                </button>
-            </div>
-        </div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:20px;">
+        Ugomba <strong style="color:var(--red);">gusiba yose</strong> mbere yo gutangira bushya,
+        cyangwa <strong style="color:var(--navy);">reka</strong> usubire inyuma.<br>
+        <em>You must delete all existing records before re-recording, or cancel to go back.</em>
+      </div>
+
+      <!-- Buttons -->
+      <div style="display:flex;gap:10px;">
+        <button onclick="closeDupModal()" style="
+          flex:1;padding:11px;border-radius:10px;
+          border:1.5px solid var(--border);background:#fff;
+          color:var(--muted);font-weight:700;font-size:13px;
+          cursor:pointer;font-family:inherit;transition:all .15s;"
+          onmouseover="this.style.background='#f0f5fc'"
+          onmouseout="this.style.background='#fff'">
+          ✖ Cancel — Reka
+        </button>
+        <button onclick="deleteAllTodayAndProceed()" id="dupDeleteBtn" style="
+          flex:1;padding:11px;border-radius:10px;border:none;
+          background:linear-gradient(135deg,#b7410e,#e74c3c);
+          color:#fff;font-weight:800;font-size:13px;cursor:pointer;
+          font-family:inherit;box-shadow:0 4px 14px rgba(231,76,60,.35);
+          transition:all .15s;"
+          onmouseover="this.style.transform='translateY(-1px)'"
+          onmouseout="this.style.transform='translateY(0)'">
+          🗑️ Delete All & Start Fresh
+        </button>
+      </div>
     </div>
+  </div>
+</div>
 
-    <!-- Student Attendance Table -->
-    <div class="card" style="max-width: 1200px; margin: 1.5rem auto 0;">
-        <div class="card-header">
-            <i>📊</i>
-            <h3>Student Attendance Records</h3>
+<!-- ══════════════════════════════════════════ SCRIPT ══════════════════════════════════════════ -->
+<script>
+const token = localStorage.getItem('token');
+if(!token) window.location.href='index.html';
+
+function parseJwt(t){
+  try{
+    return JSON.parse(decodeURIComponent(
+      atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))
+      .split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')
+    ));
+  }catch{return null;}
+}
+const me=parseJwt(token);
+if(me) document.getElementById('userInfo').textContent='👤 DOD #'+me.id;
+
+function logout(){localStorage.clear();window.location.href='index.html';}
+
+/* ── TOAST ── */
+function toast(msg,type='success'){
+  const d=document.createElement('div');
+  d.className='toast '+type;d.textContent=msg;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3200);
+}
+
+/* ── TABS ── */
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════
+   STUDENT ATTENDANCE — CLASS ROSTER
+═══════════════════════════════════════════ */
+let rosterData   = [];
+let statusMap    = {};
+let currentClass = '';
+let _pendingLevel = '';
+let _pendingBtn   = null;
+
+async function selectClass(level, btn){
+  _pendingLevel = level;
+  _pendingBtn   = btn;
+
+  // Check if today's attendance for this class already exists
+  try{
+    const today = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+    const res   = await fetch('/attendance/students/today?level='+level,
+      {headers:{Authorization:'Bearer '+token}});
+    const data  = await res.json();
+
+    if(res.ok && data.count > 0){
+      // Show warning modal
+      document.getElementById('dupAttMsg').innerHTML =
+        `📋 <strong>Class ${level}</strong> ifite amakuru ya attendance y'uyu munsi ` +
+        `(<strong>${data.count}</strong> ${data.count===1?'umunyeshuri':'abanyeshuri'}) — ` +
+        `<strong>${today}</strong>.<br><br>` +
+        `Niba yibeshe, siba yose hanyuma utangire bushya.`;
+      document.getElementById('dupAttModal').style.display = 'flex';
+      return; // stop — wait for user choice
+    }
+  }catch(e){
+    // If check fails, proceed anyway (fail open)
+  }
+
+  // No duplicates — proceed directly
+  await proceedLoadRoster(level, btn);
+}
+
+function closeDupModal(){
+  document.getElementById('dupAttModal').style.display = 'none';
+  _pendingLevel = '';
+  _pendingBtn   = null;
+}
+
+async function deleteAllTodayAndProceed(){
+  const btn = document.getElementById('dupDeleteBtn');
+  btn.disabled    = true;
+  btn.textContent = '⏳ Deleting…';
+
+  try{
+    const res  = await fetch('/attendance/students/today?level='+_pendingLevel,{
+      method:'DELETE',
+      headers:{Authorization:'Bearer '+token}
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.message);
+    toast('🗑️ '+data.message, 'success');
+    document.getElementById('dupAttModal').style.display = 'none';
+    await proceedLoadRoster(_pendingLevel, _pendingBtn);
+  }catch(e){
+    toast('❌ '+(e.message||'Delete failed'), 'error');
+  }finally{
+    btn.disabled    = false;
+    btn.textContent = '🗑️ Delete All & Start Fresh';
+  }
+}
+
+async function proceedLoadRoster(level, btn){
+  currentClass = level;
+
+  document.querySelectorAll('#tab-student-att .class-tab')
+    .forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+
+  document.getElementById('att-placeholder').style.display    = 'none';
+  document.getElementById('att-roster-section').style.display = 'block';
+
+  document.getElementById('roster-class-label').textContent = 'Class '+level;
+  document.getElementById('roster-date-label').textContent  =
+    '📅 '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+
+  statusMap = {};
+  updateSaveBar();
+
+  document.getElementById('roster-body').innerHTML =
+    '<tr><td colspan="3" class="spinner-row"><div class="spinner"></div></td></tr>';
+
+  try{
+    const res = await fetch('/dod/students?level='+level,
+      {headers:{Authorization:'Bearer '+token}});
+    if(!res.ok) throw 0;
+    rosterData = await res.json();
+    renderRoster();
+  }catch{
+    document.getElementById('roster-body').innerHTML =
+      '<tr><td colspan="3" style="color:var(--red);padding:16px;">❌ Error loading students</td></tr>';
+  }
+}
+
+function renderRoster(){
+  const tbody = document.getElementById('roster-body');
+  if(!rosterData.length){
+    tbody.innerHTML = '<tr><td colspan="3" class="placeholder">No students in this class.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rosterData.map((s,i) => `
+    <tr id="row-${s.StudentID}">
+      <td><span class="student-num">${i+1}</span></td>
+      <td>
+        <div class="student-name">${s.Name}</div>
+        <div class="student-id">ID: ${s.StudentID}</div>
+      </td>
+      <td>
+        <div class="status-toggle" id="toggle-${s.StudentID}">
+          <button class="st-btn" onclick="setStatus(${s.StudentID},'Present',this)">✅ Present</button>
+          <button class="st-btn" onclick="setStatus(${s.StudentID},'Absent', this)">❌ Absent</button>
+          <button class="st-btn" onclick="setStatus(${s.StudentID},'Late',   this)">⏰ Late</button>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Student Name</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentTable"></tbody>
-                </table>
-            </div>
-        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function setStatus(studentID, status, btn){
+  statusMap[studentID] = status;
+
+  // highlight chosen button in this row
+  const toggle = document.getElementById('toggle-'+studentID);
+  toggle.querySelectorAll('.st-btn').forEach(b=>b.className='st-btn');
+  btn.classList.add(status.toLowerCase());
+
+  updateSaveBar();
+}
+
+function updateSaveBar(){
+  const marked  = Object.keys(statusMap).length;
+  const total   = rosterData.length;
+  const saveBtn = document.getElementById('save-all-btn');
+  const label   = document.getElementById('pending-label');
+  const countEl = document.getElementById('roster-marked-count');
+
+  countEl.textContent = marked+' / '+total+' marked';
+
+  if(marked === 0){
+    label.textContent = 'Click a status button for each student';
+    saveBtn.disabled  = true;
+  } else if(marked < total){
+    label.textContent = (total-marked)+' student(s) not yet marked';
+    saveBtn.disabled  = false;
+  } else {
+    label.textContent = '✅ All '+total+' students marked — ready to save!';
+    saveBtn.disabled  = false;
+  }
+}
+
+async function saveAllAttendance(){
+  const entries = Object.entries(statusMap);
+  if(!entries.length) return toast('No students marked yet','error');
+
+  const btn = document.getElementById('save-all-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Saving…';
+
+  let saved=0, failed=0;
+  for(const [studentID, status] of entries){
+    try{
+      const res = await fetch('/attendance/student',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body:JSON.stringify({studentID:parseInt(studentID),status})
+      });
+      if(res.ok) saved++;
+      else failed++;
+    }catch{ failed++; }
+  }
+
+  btn.textContent = '💾 Save All Attendance';
+  btn.disabled = false;
+
+  if(failed===0){
+    toast('✅ Saved attendance for '+saved+' students — Class '+currentClass);
+    // show saved ticks on all rows
+    Object.keys(statusMap).forEach(id=>{
+      const toggle=document.getElementById('toggle-'+id);
+      if(toggle){
+        const status=statusMap[id];
+        const emoji=status==='Present'?'✅':status==='Absent'?'❌':'⏰';
+        toggle.innerHTML=`<span class="saved-tick">${emoji} ${status} — Saved</span>`;
+      }
+    });
+    updateTodayCount();
+    // reload history silently
+    loadHistoryStudents();
+  } else {
+    toast('⚠️ '+saved+' saved, '+failed+' failed','error');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   TEACHER ATTENDANCE
+═══════════════════════════════════════════ */
+let teacherData = [];
+let teacherStatusMap = {};
+
+async function loadTeachers(){
+  const res = await fetch('/dod/teachers',{headers:{Authorization:'Bearer '+token}});
+  teacherData = await res.json();
+  document.getElementById('totalTeachers').textContent = teacherData.length;
+  renderTeacherList();
+}
+
+function renderTeacherList(){
+  const box = document.getElementById('teacher-att-list');
+  if(!teacherData.length){
+    box.innerHTML='<p class="placeholder">No teachers found.</p>';
+    return;
+  }
+  box.innerHTML = teacherData.map((t,i)=>`
+    <div class="teacher-att-row" id="trow-${t.TeacherID}">
+      <div>
+        <div class="t-name">${t.Name}</div>
+        <div class="t-sub">ID: ${t.TeacherID}${t.Level?' · Class '+t.Level:''}</div>
+      </div>
+      <div class="status-toggle" id="ttoggle-${t.TeacherID}">
+        <button class="st-btn" onclick="setTeacherStatus(${t.TeacherID},'Present',this)">✅ Present</button>
+        <button class="st-btn" onclick="setTeacherStatus(${t.TeacherID},'Absent', this)">❌ Absent</button>
+        <button class="st-btn" onclick="setTeacherStatus(${t.TeacherID},'Late',   this)">⏰ Late</button>
+      </div>
     </div>
+  `).join('');
+  document.getElementById('teacher-save-bar').style.display='flex';
+}
 
-    <!-- Teacher Attendance Table -->
-    <div class="card" style="max-width: 1200px; margin: 1.5rem auto 0;">
-        <div class="card-header">
-            <i>📊</i>
-            <h3>Teacher Attendance Records</h3>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Teacher Name</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="teacherTable"></tbody>
-                </table>
-            </div>
-        </div>
+function setTeacherStatus(teacherID, status, btn){
+  teacherStatusMap[teacherID] = status;
+  const toggle = document.getElementById('ttoggle-'+teacherID);
+  toggle.querySelectorAll('.st-btn').forEach(b=>b.className='st-btn');
+  btn.classList.add(status.toLowerCase());
+  updateTeacherSaveBar();
+}
+
+function updateTeacherSaveBar(){
+  const marked = Object.keys(teacherStatusMap).length;
+  const total  = teacherData.length;
+  const btn    = document.getElementById('save-teachers-btn');
+  const label  = document.getElementById('teacher-pending-label');
+  label.textContent = marked+' / '+total+' marked';
+  btn.disabled = marked===0;
+}
+
+async function saveAllTeacherAtt(){
+  const entries = Object.entries(teacherStatusMap);
+  if(!entries.length) return toast('No teachers marked','error');
+
+  const btn = document.getElementById('save-teachers-btn');
+  btn.disabled=true; btn.textContent='⏳ Saving…';
+
+  let saved=0,failed=0;
+  for(const [teacherID,status] of entries){
+    try{
+      const res=await fetch('/attendance/teacher',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body:JSON.stringify({teacherID:parseInt(teacherID),status})
+      });
+      if(res.ok)saved++; else failed++;
+    }catch{failed++;}
+  }
+
+  btn.textContent='💾 Save All Teacher Attendance'; btn.disabled=false;
+
+  if(failed===0){
+    toast('✅ Saved attendance for '+saved+' teachers');
+    Object.keys(teacherStatusMap).forEach(id=>{
+      const toggle=document.getElementById('ttoggle-'+id);
+      if(toggle){
+        const st=teacherStatusMap[id];
+        const emoji=st==='Present'?'✅':st==='Absent'?'❌':'⏰';
+        toggle.innerHTML=`<span class="saved-tick">${emoji} ${st} — Saved</span>`;
+      }
+    });
+    updateTodayCount();
+    loadHistoryTeachers();
+  } else {
+    toast('⚠️ '+saved+' saved, '+failed+' failed','error');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   CONDUCT MARKS
+═══════════════════════════════════════════ */
+async function loadStudentsForConduct(level){
+  const url = level?'/dod/students?level='+level:'/dod/students';
+  const res = await fetch(url,{headers:{Authorization:'Bearer '+token}});
+  const data= await res.json();
+  const sel = document.getElementById('conductStudent');
+  sel.innerHTML='<option value="">Select student…</option>';
+  data.forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s.StudentID;
+    o.textContent=s.Name+' ('+s.Level+')';
+    sel.appendChild(o);
+  });
+}
+
+async function loadStudentConduct(studentID){
+  const box=document.getElementById('conductSummary');
+  if(!studentID){box.innerHTML='<p class="placeholder" style="padding:20px 0;">Select a student.</p>';return;}
+  box.innerHTML='<div class="spinner-row"><div class="spinner"></div></div>';
+  const res=await fetch('/dod/conduct-marks?studentID='+studentID,{headers:{Authorization:'Bearer '+token}});
+  const data=await res.json();
+  const t1=data.find(d=>d.Term==1),t2=data.find(d=>d.Term==2),t3=data.find(d=>d.Term==3);
+  const total=(t1?parseFloat(t1.Score):0)+(t2?parseFloat(t2.Score):0)+(t3?parseFloat(t3.Score):0);
+  function scRow(term,row){
+    const pct=row?Math.round(row.Score/40*100):null;
+    const cls=pct===null?'':pct>=75?'sc-H':pct>=50?'sc-M':'sc-L';
+    return`<div class="ci-row"><span class="ci-l">Term ${term}</span>
+      <span class="ci-v">${row?`<span class="sc-badge ${cls}">${row.Score}/40</span>`:'<span style="color:var(--muted)">—</span>'}</span></div>`;
+  }
+  const totPct=Math.round(total/120*100);
+  const totCls=totPct>=75?'sc-H':totPct>=50?'sc-M':'sc-L';
+  box.innerHTML=`
+    <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px;">
+      ${data.length?data[0].StudentName:'Student'}
     </div>
+    <div class="conduct-info">
+      ${scRow(1,t1)}${scRow(2,t2)}${scRow(3,t3)}
+      <div class="ci-row" style="margin-top:6px;border-top:2px solid var(--navy);padding-top:6px;">
+        <span class="ci-l" style="font-weight:700;color:var(--navy);">Total / 120</span>
+        <span class="ci-v"><span class="sc-badge ${totCls}">${total}/120</span></span>
+      </div>
+    </div>
+    ${data.length&&data[data.length-1].Note?
+      `<div style="margin-top:10px;font-size:12px;color:var(--muted);font-style:italic;">
+        📝 ${data[data.length-1].Note}</div>`:''}`;
+}
 
-    <script>
-        const token = localStorage.getItem("token");
+async function saveConductMark(){
+  const studentID=document.getElementById('conductStudent').value;
+  const term=document.getElementById('conductTerm').value;
+  const score=document.getElementById('conductScore').value;
+  const note=document.getElementById('conductNote').value;
+  if(!studentID)return toast('Please select a student','error');
+  if(score===''||score===undefined)return toast('Please enter a score','error');
+  if(parseFloat(score)<0||parseFloat(score)>40)return toast('Score must be 0–40','error');
+  const res=await fetch('/dod/conduct-mark',{
+    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+    body:JSON.stringify({studentID:parseInt(studentID),term:parseInt(term),score:parseFloat(score),note})
+  });
+  const data=await res.json();
+  toast((res.ok?'⭐ ':'❌ ')+data.message,res.ok?'success':'error');
+  if(res.ok){
+    document.getElementById('conductScore').value='';
+    document.getElementById('conductNote').value='';
+    loadStudentConduct(studentID);
+    loadAllConduct('');
+    loadConductCount();
+  }
+}
 
-        // Check authentication
-        if (!token) {
-            window.location.href = 'index.html';
-        }
+async function loadAllConduct(level,btn){
+  if(btn){
+    document.querySelectorAll('#conductFilterTabs .class-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const res=await fetch('/dod/conduct-marks',{headers:{Authorization:'Bearer '+token}});
+  const raw=await res.json();
+  const data=level?raw.filter(r=>r.Level===level):raw;
+  const map={};
+  data.forEach(r=>{
+    if(!map[r.StudentName])map[r.StudentName]={level:r.Level,t1:null,t2:null,t3:null,note:''};
+    if(r.Term==1)map[r.StudentName].t1=r.Score;
+    if(r.Term==2)map[r.StudentName].t2=r.Score;
+    if(r.Term==3)map[r.StudentName].t3=r.Score;
+    map[r.StudentName].note=r.Note||'';
+  });
+  const tbody=document.getElementById('conductTableBody');
+  if(!Object.keys(map).length){
+    tbody.innerHTML='<tr><td colspan="7" class="placeholder">No conduct marks yet.</td></tr>';return;
+  }
+  tbody.innerHTML=Object.entries(map).map(([name,d])=>{
+    const total=(d.t1||0)+(d.t2||0)+(d.t3||0);
+    const pct=Math.round(total/120*100);
+    const cls=pct>=75?'sc-H':pct>=50?'sc-M':'sc-L';
+    function sc(v){
+      if(v===null)return'<span style="color:var(--muted)">—</span>';
+      const p=Math.round(v/40*100);
+      return`<span class="sc-badge ${p>=75?'sc-H':p>=50?'sc-M':'sc-L'}">${v}</span>`;
+    }
+    return`<tr><td style="font-weight:700;">${name}</td><td>${d.level}</td>
+      <td>${sc(d.t1)}</td><td>${sc(d.t2)}</td><td>${sc(d.t3)}</td>
+      <td><span class="sc-badge ${cls}">${total}/120</span></td>
+      <td style="color:var(--muted);font-size:12px;font-style:italic;">${d.note||'—'}</td></tr>`;
+  }).join('');
+}
 
-        // Decode token
-        function parseJwt(token) {
-            try {
-                const base64Url = token.split('.')[1];
-                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-                }).join(''));
-                return JSON.parse(jsonPayload);
-            } catch(e) {
-                return null;
-            }
-        }
+async function loadConductCount(){
+  const res=await fetch('/dod/conduct-marks',{headers:{Authorization:'Bearer '+token}});
+  const data=await res.json();
+  document.getElementById('conductCount').textContent=data.length;
+}
 
-        const userData = parseJwt(token);
-        if (userData) {
-            document.querySelector('#userInfo span').textContent = 'DOD: ' + userData.id;
-        }
+/* ═══════════════════════════════════════════
+   HISTORY TAB — with class filter, search, stats
+═══════════════════════════════════════════ */
+let allStudentHistory = [];
+let allTeacherHistory = [];
+let histLevelFilter   = '';
 
-        // Load students for dropdown
-        async function loadStudents() {
-            try {
-                const res = await fetch('/dod/students', {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const students = await res.json();
-                
-                const select = document.getElementById('studentSelect');
-                select.innerHTML = '<option value="">Select student...</option>';
-                
-                students.forEach(s => {
-                    const option = document.createElement('option');
-                    option.value = s.StudentID;
-                    option.textContent = s.Name;
-                    select.appendChild(option);
-                });
+async function loadHistoryStudents(){
+  const tbody = document.getElementById('histStudentBody');
+  tbody.innerHTML = '<tr><td colspan="5" class="placeholder"><div class="spinner" style="width:20px;height:20px;border-width:2px;display:inline-block;"></div></td></tr>';
+  const res  = await fetch('/attendance/students',{headers:{Authorization:'Bearer '+token}});
+  const data = await res.json();
+  allStudentHistory = data;
+  renderStudentStats(data);
+  applyHistFilters();
+}
 
-                document.getElementById('totalStudents').textContent = students.length;
-            } catch (error) {
-                showAlert('Error loading students: ' + error.message, 'error');
-            }
-        }
+function renderStudentStats(data){
+  const present = data.filter(r=>r.Status==='Present').length;
+  const absent  = data.filter(r=>r.Status==='Absent').length;
+  const late    = data.filter(r=>r.Status==='Late').length;
+  const total   = data.length;
+  document.getElementById('hist-student-stats').innerHTML = `
+    <div class="hist-stat-pill" style="background:#e8f5e9;color:var(--green);">✅ Present: <strong>${present}</strong></div>
+    <div class="hist-stat-pill" style="background:#fdecea;color:var(--red);">❌ Absent: <strong>${absent}</strong></div>
+    <div class="hist-stat-pill" style="background:#fff8e1;color:var(--amber);">⏰ Late: <strong>${late}</strong></div>
+    <div class="hist-stat-pill" style="background:#eef3fa;color:var(--navy);">📋 Total Records: <strong>${total}</strong></div>`;
+}
 
-        // Load teachers for dropdown
-        async function loadTeachers() {
-            try {
-                const res = await fetch('/dod/teachers', {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const teachers = await res.json();
-                
-                const select = document.getElementById('teacherSelect');
-                select.innerHTML = '<option value="">Select teacher...</option>';
-                
-                teachers.forEach(t => {
-                    const option = document.createElement('option');
-                    option.value = t.TeacherID;
-                    option.textContent = t.Name;
-                    select.appendChild(option);
-                });
+function filterHistStudents(level, btn){
+  histLevelFilter = level;
+  document.querySelectorAll('#hist-level-tabs .hist-lvl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyHistFilters();
+}
 
-                document.getElementById('totalTeachers').textContent = teachers.length;
-            } catch (error) {
-                showAlert('Error loading teachers: ' + error.message, 'error');
-            }
-        }
+function applyHistFilters(){
+  const level  = histLevelFilter;
+  const status = document.getElementById('hist-status-filter').value;
+  const q      = (document.getElementById('hist-student-search').value||'').toLowerCase().trim();
+  const sort   = document.getElementById('hist-sort').value;
 
-        // Save student attendance
-        async function saveStudent() {
-            const studentID = document.getElementById('studentSelect').value;
-            const status = document.getElementById('studentStatus').value;
+  let filtered = allStudentHistory.filter(r=>{
+    const matchLevel  = !level  || (r.Level||'') === level;
+    const matchStatus = !status || r.Status === status;
+    const matchQ      = !q      || (r.Name||'').toLowerCase().includes(q);
+    return matchLevel && matchStatus && matchQ;
+  });
 
-            if (!studentID) {
-                showAlert('Please select a student', 'error');
-                return;
-            }
+  // ── SORT ──
+  const classOrder = ['S1','S2','S3','S4','S5','S6'];
+  if(sort === 'class'){
+    filtered.sort((a,b)=>{
+      const ca = classOrder.indexOf(a.Level||'');
+      const cb = classOrder.indexOf(b.Level||'');
+      if(ca !== cb) return ca - cb;           // S1 before S2 etc.
+      return (a.Name||'').localeCompare(b.Name||'');  // then A–Z within class
+    });
+  } else if(sort === 'name'){
+    filtered.sort((a,b)=>(a.Name||'').localeCompare(b.Name||''));
+  } else if(sort === 'date'){
+    filtered.sort((a,b)=>new Date(b.Date)-new Date(a.Date));
+  }
 
-            try {
-                const res = await fetch('/attendance/student', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token
-                    },
-                    body: JSON.stringify({
-                        studentID: parseInt(studentID),
-                        status: status
-                    })
-                });
+  const tbody = document.getElementById('histStudentBody');
+  if(!filtered.length){
+    tbody.innerHTML='<tr><td colspan="6" class="placeholder">Nta makuru yabonetse — No records found.</td></tr>';
+    document.getElementById('hist-student-count-label').textContent='';
+    return;
+  }
 
-                const data = await res.json();
-                
-                if (res.ok) {
-                    showAlert('✅ ' + data.message, 'success');
-                    document.getElementById('studentSelect').value = '';
-                    loadStudentAttendance();
-                    updateTodayCount();
-                } else {
-                    showAlert('❌ ' + data.message, 'error');
-                }
-            } catch (error) {
-                showAlert('Error: ' + error.message, 'error');
-            }
-        }
+  // ── RENDER with class group headers when sorted by class ──
+  let html = '';
+  let lastClass = null;
+  let counter   = 0;
 
-        // Save teacher attendance
-        async function saveTeacher() {
-            const teacherID = document.getElementById('teacherSelect').value;
-            const status = document.getElementById('teacherStatus').value;
+  filtered.forEach(a => {
+    const d = new Date(a.Date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const b = a.Status==='Present'?'badge-present':a.Status==='Absent'?'badge-absent':'badge-late';
 
-            if (!teacherID) {
-                showAlert('Please select a teacher', 'error');
-                return;
-            }
+    // Insert a group header row when class changes (only in class-sort mode)
+    if(sort === 'class' && a.Level !== lastClass){
+      lastClass = a.Level;
+      const classRows = filtered.filter(r=>(r.Level||'') === (a.Level||''));
+      const p = classRows.filter(r=>r.Status==='Present').length;
+      const ab= classRows.filter(r=>r.Status==='Absent').length;
+      const lt= classRows.filter(r=>r.Status==='Late').length;
+      html += `
+        <tr>
+          <td colspan="6" style="
+            background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+            color:#fff;padding:8px 14px;font-size:11px;font-weight:800;
+            letter-spacing:1.2px;text-transform:uppercase;">
+            🏫 Class ${a.Level||'—'}
+            &nbsp;·&nbsp;
+            <span style="opacity:.85;font-weight:600;">
+              ${classRows.length} records &nbsp;|&nbsp;
+              ✅ ${p} &nbsp; ❌ ${ab} &nbsp; ⏰ ${lt}
+            </span>
+          </td>
+        </tr>`;
+      counter = 0;
+    }
 
-            try {
-                const res = await fetch('/attendance/teacher', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token
-                    },
-                    body: JSON.stringify({
-                        teacherID: parseInt(teacherID),
-                        status: status
-                    })
-                });
+    counter++;
+    html += `<tr>
+      <td style="color:var(--muted);font-size:12px;font-weight:700;">${counter}</td>
+      <td style="font-weight:700;color:var(--navy);">${a.Name}</td>
+      <td><span style="background:var(--lightbg);color:var(--blue);padding:2px 9px;
+        border-radius:6px;font-size:11px;font-weight:800;">${a.Level||'—'}</span></td>
+      <td style="color:var(--muted);white-space:nowrap;">${d}</td>
+      <td><span class="${b}">${a.Status}</span></td>
+      <td style="text-align:center;white-space:nowrap;">
+        <button onclick="openEditAtt('student',${a.AttendanceID},'${a.Name.replace(/'/g,"\\'")}','${a.Status}')"
+          style="padding:4px 11px;border-radius:6px;border:1.5px solid #a3c4f5;
+          background:#e8f0fe;color:var(--blue);font-size:11px;font-weight:700;
+          cursor:pointer;font-family:inherit;margin-right:5px;transition:all .12s;"
+          onmouseover="this.style.background='#c6d9fb'" onmouseout="this.style.background='#e8f0fe'">✏️ Edit</button>
+        <button onclick="openDeleteAtt('student',${a.AttendanceID},'${a.Name.replace(/'/g,"\\'")}','${a.Date}')"
+          style="padding:4px 11px;border-radius:6px;border:1.5px solid var(--redborder);
+          background:var(--redbg);color:var(--red);font-size:11px;font-weight:700;
+          cursor:pointer;font-family:inherit;transition:all .12s;"
+          onmouseover="this.style.background='#f5b8bc'" onmouseout="this.style.background='var(--redbg)'">🗑️ Del</button>
+      </td>
+    </tr>`;
+  });
 
-                const data = await res.json();
-                
-                if (res.ok) {
-                    showAlert('✅ ' + data.message, 'success');
-                    document.getElementById('teacherSelect').value = '';
-                    loadTeacherAttendance();
-                    updateTodayCount();
-                } else {
-                    showAlert('❌ ' + data.message, 'error');
-                }
-            } catch (error) {
-                showAlert('Error: ' + error.message, 'error');
-            }
-        }
+  tbody.innerHTML = html;
+  const tot = allStudentHistory.length;
+  document.getElementById('hist-student-count-label').textContent =
+    `Werekana ${filtered.length} mu ${tot} amakuru — Showing ${filtered.length} of ${tot} records`;
+}
 
-        // Load student attendance table
-        async function loadStudentAttendance() {
-            try {
-                const res = await fetch('/attendance/students', {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const data = await res.json();
+async function loadHistoryTeachers(){
+  const tbody = document.getElementById('histTeacherBody');
+  tbody.innerHTML = '<tr><td colspan="4" class="placeholder"><div class="spinner" style="width:20px;height:20px;border-width:2px;display:inline-block;"></div></td></tr>';
+  const res  = await fetch('/attendance/teachers',{headers:{Authorization:'Bearer '+token}});
+  const data = await res.json();
+  allTeacherHistory = data;
 
-                const tbody = document.getElementById('studentTable');
-                
-                if (data.length === 0) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="3" class="empty-state">
-                                <i>📭</i>
-                                <p>No attendance records found</p>
-                            </td>
-                        </tr>
-                    `;
-                    return;
-                }
+  // Stats
+  const present = data.filter(r=>r.Status==='Present').length;
+  const absent  = data.filter(r=>r.Status==='Absent').length;
+  const late    = data.filter(r=>r.Status==='Late').length;
+  document.getElementById('hist-teacher-stats').innerHTML = `
+    <div class="hist-stat-pill" style="background:#e8f5e9;color:var(--green);">✅ Present: <strong>${present}</strong></div>
+    <div class="hist-stat-pill" style="background:#fdecea;color:var(--red);">❌ Absent: <strong>${absent}</strong></div>
+    <div class="hist-stat-pill" style="background:#fff8e1;color:var(--amber);">⏰ Late: <strong>${late}</strong></div>
+    <div class="hist-stat-pill" style="background:#eef3fa;color:var(--navy);">📋 Total: <strong>${data.length}</strong></div>`;
 
-                tbody.innerHTML = data.map(a => {
-                    let statusClass = 'status-present';
-                    if (a.Status === 'Absent') statusClass = 'status-absent';
-                    if (a.Status === 'Late') statusClass = 'status-late';
+  applyTeacherHistFilters();
+}
 
-                    return `
-                        <tr>
-                            <td>${a.Name}</td>
-                            <td>${new Date(a.Date).toLocaleDateString()}</td>
-                            <td><span class="status-badge ${statusClass}">${a.Status}</span></td>
-                        </tr>
-                    `;
-                }).join('');
-            } catch (error) {
-                console.error('Error loading student attendance:', error);
-            }
-        }
+function applyTeacherHistFilters(){
+  const status = document.getElementById('hist-teacher-status').value;
+  const q      = (document.getElementById('hist-teacher-search').value||'').toLowerCase().trim();
 
-        // Load teacher attendance table
-        async function loadTeacherAttendance() {
-            try {
-                const res = await fetch('/attendance/teachers', {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const data = await res.json();
+  const filtered = allTeacherHistory.filter(r=>{
+    const matchStatus = !status || r.Status === status;
+    const matchQ      = !q      || (r.Name||'').toLowerCase().includes(q);
+    return matchStatus && matchQ;
+  });
 
-                const tbody = document.getElementById('teacherTable');
-                
-                if (data.length === 0) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="3" class="empty-state">
-                                <i>📭</i>
-                                <p>No attendance records found</p>
-                            </td>
-                        </tr>
-                    `;
-                    return;
-                }
+  const tbody = document.getElementById('histTeacherBody');
+  if(!filtered.length){
+    tbody.innerHTML='<tr><td colspan="5" class="placeholder">Nta makuru yabonetse — No records found.</td></tr>';
+    document.getElementById('hist-teacher-count-label').textContent='';
+    return;
+  }
 
-                tbody.innerHTML = data.map(a => {
-                    let statusClass = 'status-present';
-                    if (a.Status === 'Absent') statusClass = 'status-absent';
-                    if (a.Status === 'Late') statusClass = 'status-late';
+  tbody.innerHTML = filtered.map((a,i)=>{
+    const b = a.Status==='Present'?'badge-present':a.Status==='Absent'?'badge-absent':'badge-late';
+    const d = new Date(a.Date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    return`<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:700;color:var(--navy);">${a.Name}</td>
+      <td style="color:var(--muted);white-space:nowrap;">${d}</td>
+      <td><span class="${b}">${a.Status}</span></td>
+      <td style="text-align:center;white-space:nowrap;">
+        <button onclick="openEditAtt('teacher',${a.AttendanceID},'${a.Name.replace(/'/g,"\\'")}','${a.Status}')"
+          style="padding:4px 11px;border-radius:6px;border:1.5px solid #a3c4f5;
+          background:#e8f0fe;color:var(--blue);font-size:11px;font-weight:700;
+          cursor:pointer;font-family:inherit;margin-right:5px;transition:all .12s;"
+          onmouseover="this.style.background='#c6d9fb'" onmouseout="this.style.background='#e8f0fe'">✏️ Edit</button>
+        <button onclick="openDeleteAtt('teacher',${a.AttendanceID},'${a.Name.replace(/'/g,"\\'")}','${a.Date}')"
+          style="padding:4px 11px;border-radius:6px;border:1.5px solid var(--redborder);
+          background:var(--redbg);color:var(--red);font-size:11px;font-weight:700;
+          cursor:pointer;font-family:inherit;transition:all .12s;"
+          onmouseover="this.style.background='#f5b8bc'" onmouseout="this.style.background='var(--redbg)'">🗑️ Del</button>
+      </td>
+    </tr>`;
+  }).join('');
 
-                    return `
-                        <tr>
-                            <td>${a.Name}</td>
-                            <td>${new Date(a.Date).toLocaleDateString()}</td>
-                            <td><span class="status-badge ${statusClass}">${a.Status}</span></td>
-                        </tr>
-                    `;
-                }).join('');
-            } catch (error) {
-                console.error('Error loading teacher attendance:', error);
-            }
-        }
+  document.getElementById('hist-teacher-count-label').textContent =
+    `Werekana ${filtered.length} mu ${allTeacherHistory.length} amakuru`;
+}
 
-        // Update today's count
-        async function updateTodayCount() {
-            try {
-                const [studentRes, teacherRes] = await Promise.all([
-                    fetch('/attendance/students', { headers: { 'Authorization': 'Bearer ' + token } }),
-                    fetch('/attendance/teachers', { headers: { 'Authorization': 'Bearer ' + token } })
-                ]);
+/* ═══════════════════════════════════════════
+   EDIT & DELETE ATTENDANCE MODALS
+═══════════════════════════════════════════ */
+let _editStatus = '';
+let _deleteType = '';
+let _deleteId   = 0;
 
-                const students = await studentRes.json();
-                const teachers = await teacherRes.json();
+function openEditAtt(type, id, name, currentStatus){
+  document.getElementById('editAttId').value     = id;
+  document.getElementById('editAttType').value   = type;
+  document.getElementById('editAttName').textContent = name;
+  document.getElementById('editAttStatus').value = currentStatus;
+  _editStatus = currentStatus;
 
-                const today = new Date().toDateString();
-                const todayStudents = students.filter(a => new Date(a.Date).toDateString() === today).length;
-                const todayTeachers = teachers.filter(a => new Date(a.Date).toDateString() === today).length;
+  // Highlight current status button
+  document.querySelectorAll('.est-btn').forEach(b=>{
+    b.style.opacity = '0.45';
+    b.style.transform = 'scale(1)';
+  });
+  document.querySelectorAll('.est-btn').forEach(b=>{
+    if(b.textContent.includes(currentStatus)){
+      b.style.opacity = '1';
+      b.style.transform = 'scale(1.05)';
+    }
+  });
 
-                document.getElementById('todayCount').textContent = todayStudents + todayTeachers;
-            } catch (error) {
-                console.error('Error updating count:', error);
-            }
-        }
+  const modal = document.getElementById('editAttModal');
+  modal.style.display = 'flex';
+}
 
-        // Show alert
-        function showAlert(message, type = 'success') {
-            const alertDiv = document.createElement('div');
-            alertDiv.className = `alert ${type}`;
-            alertDiv.innerHTML = message;
-            document.body.appendChild(alertDiv);
-            setTimeout(() => alertDiv.remove(), 3000);
-        }
+function selectEditStatus(status, btn){
+  _editStatus = status;
+  document.getElementById('editAttStatus').value = status;
+  document.querySelectorAll('.est-btn').forEach(b=>{
+    b.style.opacity   = '0.45';
+    b.style.transform = 'scale(1)';
+  });
+  btn.style.opacity   = '1';
+  btn.style.transform = 'scale(1.05)';
+}
 
-        // Logout
-        function logout() {
-            localStorage.removeItem('token');
-            window.location.href = 'index.html';
-        }
+function closeEditModal(){
+  document.getElementById('editAttModal').style.display = 'none';
+}
 
-        // Initialize
-        async function init() {
-            await Promise.all([
-                loadStudents(),
-                loadTeachers(),
-                loadStudentAttendance(),
-                loadTeacherAttendance()
-            ]);
-            updateTodayCount();
-        }
+async function saveEditAttendance(){
+  const id     = document.getElementById('editAttId').value;
+  const type   = document.getElementById('editAttType').value;
+  const status = document.getElementById('editAttStatus').value;
+  if(!status) return toast('Hitamo status — Select a status','error');
 
-        init();
-    </script>
+  const url = type === 'student'
+    ? `/attendance/student/${id}`
+    : `/attendance/teacher/${id}`;
+
+  const res  = await fetch(url,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+    body: JSON.stringify({status})
+  });
+  const data = await res.json();
+  toast((res.ok ? '✅ ' : '❌ ') + data.message, res.ok ? 'success' : 'error');
+  if(res.ok){
+    closeEditModal();
+    if(type === 'student') loadHistoryStudents();
+    else                   loadHistoryTeachers();
+    updateTodayCount();
+  }
+}
+
+function openDeleteAtt(type, id, name, date){
+  _deleteType = type;
+  _deleteId   = id;
+  const d = new Date(date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('deleteAttMsg').textContent =
+    `Delete attendance record for "${name}" on ${d}?`;
+  document.getElementById('deleteAttModal').style.display = 'flex';
+}
+
+function closeDeleteModal(){
+  document.getElementById('deleteAttModal').style.display = 'none';
+}
+
+async function confirmDeleteAttendance(){
+  const url = _deleteType === 'student'
+    ? `/attendance/student/${_deleteId}`
+    : `/attendance/teacher/${_deleteId}`;
+
+  const res  = await fetch(url,{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+  const data = await res.json();
+  toast((res.ok ? '🗑️ ' : '❌ ') + data.message, res.ok ? 'success' : 'error');
+  closeDeleteModal();
+  if(res.ok){
+    if(_deleteType === 'student') loadHistoryStudents();
+    else                          loadHistoryTeachers();
+    updateTodayCount();
+  }
+}
+
+async function updateTodayCount(){
+  const [sr,tr]=await Promise.all([
+    fetch('/attendance/students',{headers:{Authorization:'Bearer '+token}}),
+    fetch('/attendance/teachers',{headers:{Authorization:'Bearer '+token}})
+  ]);
+  const [sa,ta]=await Promise.all([sr.json(),tr.json()]);
+  const today=new Date().toDateString();
+  const cnt=sa.filter(a=>new Date(a.Date).toDateString()===today).length
+           +ta.filter(a=>new Date(a.Date).toDateString()===today).length;
+  document.getElementById('todayCount').textContent=cnt;
+}
+
+async function loadStudentCount(){
+  const res=await fetch('/dod/students',{headers:{Authorization:'Bearer '+token}});
+  const data=await res.json();
+  document.getElementById('totalStudents').textContent=data.length;
+}
+
+/* ═══ INIT ═══ */
+async function init(){
+  await Promise.all([loadStudentCount(), loadTeachers()]);
+  loadHistoryStudents();
+  loadHistoryTeachers();
+  updateTodayCount();
+  loadStudentsForConduct('');
+  loadAllConduct('');
+  loadConductCount();
+}
+init();
+</script>
 </body>
 </html>

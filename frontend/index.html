@@ -774,6 +774,7 @@
                     localStorage.setItem('role', role);
                     localStorage.setItem('userEmail', email);
                     localStorage.setItem('userName', name);
+                    if (data.level) localStorage.setItem('userLevel', data.level);
 
                     showMessage('Login successful! Redirecting...', 'success');
 

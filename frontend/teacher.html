@@ -1,330 +1,503 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard | Urubuto Style</title>
-    <link rel="stylesheet" href="teacher_style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="teacher_style.css">
 </head>
 <body>
-    <!-- Header with Teacher Info -->
-    <div class="dashboard-header">
-        <h2>Teacher Dashboard</h2>
-        <div class="teacher-badge" id="teacherInfo">
-            <i>👨‍🏫</i>
-            <span>Loading...</span>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">T</div>
+    <span class="topbar-title">Teacher Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <div class="class-badge">
+      <div class="dot"></div>
+      <span id="classBadgeText">Loading...</span>
+    </div>
+    <span class="teacher-name-badge" id="teacherNameBadge"></span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon blue">📚</div>
+      <div>
+        <div class="stat-label">My Courses</div>
+        <div class="stat-value" id="statCourses">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">👥</div>
+      <div>
+        <div class="stat-label">My Classes</div>
+        <div class="stat-value" id="statClasses">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">📊</div>
+      <div>
+        <div class="stat-label">Overall Average</div>
+        <div class="stat-value" id="statAvg">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="noContextWarning" class="no-class-warning" style="display:none">
+    <h3>⚠️ No Courses Assigned</h3>
+    <p>You have no courses assigned yet. Please contact admin to assign you courses and classes before you can add marks.</p>
+  </div>
+
+  <div class="grid-2" id="mainGrid">
+
+    <!-- ADD MARK FORM -->
+    <div class="card">
+      <div class="card-head">
+        <div class="icon">📝</div>
+        <h3 id="formTitle">Add Mark</h3>
+      </div>
+      <div class="card-body">
+
+        <!-- Dynamic context banner -->
+        <div class="class-banner" id="contextBanner">
+          📚 Select a course to begin
         </div>
-        <button class="logout-btn" onclick="logout()">
-            <i>🚪</i> Logout
+
+        <!-- STEP 1: Term -->
+        <div class="form-group">
+          <label>① Term / Igihembwe</label>
+          <select id="termSelect" class="form-control">
+            <option value="">— Select Term —</option>
+            <option value="1">📘 Term 1 — Igihembwe cya 1</option>
+            <option value="2">📗 Term 2 — Igihembwe cya 2</option>
+            <option value="3">📙 Term 3 — Igihembwe cya 3</option>
+          </select>
+        </div>
+
+        <!-- STEP 2: Course (always shown) -->
+        <div class="form-group">
+          <label>② Course / Isomo</label>
+          <select id="courseSelect" class="form-control" onchange="onCourseChange()">
+            <option value="">— Select Course —</option>
+          </select>
+        </div>
+
+        <!-- STEP 3: Class (only shown when teacher has multiple classes for chosen course) -->
+        <div class="form-group" id="levelGroup" style="display:none">
+          <label>③ Class / Icyiciro</label>
+          <select id="levelSelect" class="form-control" onchange="onLevelChange()">
+            <option value="">— Select Class —</option>
+          </select>
+        </div>
+
+        <!-- STEP 4: Student (loaded after course+class resolved) -->
+        <div class="form-group">
+          <label id="studentLabel">③ Student</label>
+          <select id="studentSelect" class="form-control" disabled>
+            <option value="">— Select course first —</option>
+          </select>
+        </div>
+
+        <!-- STEP 5: Score -->
+        <div class="form-group">
+          <label id="scoreLabel">④ Score (0 – 100)</label>
+          <input type="number" id="scoreInput" class="form-control"
+                 min="0" max="100" step="0.5" placeholder="e.g. 78" disabled>
+        </div>
+
+        <button class="btn-save" id="saveBtn" onclick="saveMark()">
+          💾 Save Mark
         </button>
+      </div>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon">👥</div>
-            <div class="stat-content">
-                <h4>My Students</h4>
-                <div class="stat-number" id="totalStudents">0</div>
-                <div class="stat-label">With marks</div>
-            </div>
+    <!-- MARKS TABLE -->
+    <div class="card">
+      <div class="card-head">
+        <div class="icon">📋</div>
+        <h3>Marks Added</h3>
+        <div style="margin-left:auto;">
+          <select id="filterTerm" class="form-control" style="width:160px;font-size:13px;padding:6px 10px;" onchange="loadMarks()">
+            <option value="">All Terms</option>
+            <option value="1">📘 Term 1</option>
+            <option value="2">📗 Term 2</option>
+            <option value="3">📙 Term 3</option>
+          </select>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">📚</div>
-            <div class="stat-content">
-                <h4>My Courses</h4>
-                <div class="stat-number" id="totalCourses">0</div>
-                <div class="stat-label">Teaching</div>
-            </div>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Course</th>
+                <th>Term</th>
+                <th>Score</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="marksBody">
+              <tr class="empty-row">
+                <td colspan="6">
+                  <span class="empty-icon">📭</span>
+                  No marks added yet
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">📊</div>
-            <div class="stat-content">
-                <h4>Average Score</h4>
-                <div class="stat-number" id="avgScore">0</div>
-                <div class="stat-label">Class average</div>
-            </div>
-        </div>
+      </div>
     </div>
 
-    <!-- Main Dashboard Container -->
-    <div class="dashboard-container">
-        <!-- Add Marks Form Card -->
-        <div class="form-card">
-            <div class="card-header">
-                <i>📝</i>
-                <h3>Add New Mark</h3>
-            </div>
-            <div class="card-body">
-                <form id="marksForm">
-                    <div class="form-group">
-                        <label><i>👤</i> Student</label>
-                        <select id="studentSelect" class="form-control" required>
-                            <option value="">Select student...</option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><i>📊</i> Score (0-100)</label>
-                        <input type="number" id="score" class="form-control" min="0" max="100" step="0.5" required>
-                    </div>
-                    
-                    <button type="submit" class="btn-submit">
-                        <i>💾</i> Save Mark
-                    </button>
-                </form>
-            </div>
-        </div>
+  </div><!-- /grid-2 -->
+</div><!-- /main -->
 
-        <!-- My Marks Card -->
-        <div class="recent-card">
-            <div class="card-header">
-                <i>📋</i>
-                <h3>Marks I've Added</h3>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="data-table" id="marksTable">
-                        <thead>
-                            <tr>
-                                <th>Student</th>
-                                <th>Score</th>
-                            </tr>
-                        </thead>
-                        <tbody id="marksTableBody">
-                            <tr>
-                                <td colspan="2" class="empty-state">
-                                    <i>📭</i>
-                                    <p>No marks added yet</p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<!-- ── EDIT MODAL ── -->
+<div id="editModal" style="display:none; position:fixed; inset:0; background:rgba(11,37,69,0.55); z-index:1000; align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:18px; padding:32px 28px; width:100%; max-width:400px; margin:16px; box-shadow:0 20px 60px rgba(11,37,69,0.25); animation:modalIn 0.25s ease;">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:22px;">
+      <div style="width:36px;height:36px;background:#eaf3fb;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;">✏️</div>
+      <h3 style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0b2545;">Edit Mark</h3>
+      <button onclick="closeModal()" style="margin-left:auto;background:none;border:none;font-size:20px;color:#6b7c93;cursor:pointer;line-height:1;">×</button>
     </div>
+    <div style="background:#f0f5fb;border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:14px;color:#0b2545;font-weight:600;">
+      👤 <span id="editStudentName">—</span>
+      &nbsp;·&nbsp; 📚 <span id="editCourseName">—</span>
+    </div>
+    <div class="form-group">
+      <label>Term / Igihembwe</label>
+      <select id="editTermSelect" class="form-control">
+        <option value="1">📘 Term 1 — Igihembwe cya 1</option>
+        <option value="2">📗 Term 2 — Igihembwe cya 2</option>
+        <option value="3">📙 Term 3 — Igihembwe cya 3</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>New Score (0 – 100)</label>
+      <input type="number" id="editScoreInput" class="form-control" min="0" max="100" step="0.5" placeholder="e.g. 85">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px;">
+      <button onclick="closeModal()" style="flex:1;padding:11px;background:#f0f5fb;color:#0b2545;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;">Cancel</button>
+      <button id="updateBtn" onclick="updateMark()" style="flex:2;padding:11px;background:#1361a8;color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;">💾 Update Mark</button>
+    </div>
+  </div>
+</div>
 
-    <!-- JavaScript -->
-    <script>
-        // Get token from localStorage
-        const token = localStorage.getItem('token');
+<style>
+@keyframes modalIn {
+  from { opacity:0; transform:scale(0.93) translateY(10px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+.edit-btn {
+  background:#eaf3fb; border:1px solid #b3d4f5; color:#1361a8;
+  border-radius:7px; padding:5px 12px; font-size:12px; font-weight:600;
+  cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition:background 0.15s, transform 0.1s;
+  display:inline-flex; align-items:center; gap:5px;
+}
+.edit-btn:hover { background:#dbeeff; transform:translateY(-1px); }
+.edit-btn:active { transform:scale(0.96); }
+.step-done { border-color: #27ae60 !important; background:#f0fdf4 !important; }
+</style>
 
-        // Check authentication
-        if (!token) {
-            window.location.href = 'index.html'; // Redirect to login
-        }
+<div class="toast-wrap" id="toastWrap"></div>
 
-        // Decode token to get teacher info
-        function parseJwt(token) {
-            try {
-                const base64Url = token.split('.')[1];
-                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-                }).join(''));
-                return JSON.parse(jsonPayload);
-            } catch(e) {
-                return null;
-            }
-        }
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = 'index.html';
 
-        const userData = parseJwt(token);
-        console.log('Logged in teacher:', userData);
+  function parseJwt(t) {
+    try {
+      const b64 = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      return JSON.parse(decodeURIComponent(atob(b64).split('').map(c =>
+        '%' + ('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+    } catch(e) { return null; }
+  }
 
-        // Display teacher name
-        if (userData) {
-            document.querySelector('.teacher-badge span').textContent = 'Teacher ID: ' + userData.id;
-        }
+  const me     = parseJwt(token);
+  const myName = localStorage.getItem('userName') || ('Teacher #' + (me ? me.id : ''));
+  document.getElementById('teacherNameBadge').textContent = myName;
 
-        // Load dashboard data
-        async function loadDashboard() {
-            try {
-                await loadStudents();
-                await loadMyMarks();
-                await loadStats();
-            } catch (error) {
-                showAlert('Error loading data: ' + error.message, 'error');
-            }
-        }
+  // teacherContext = array of { CourseID, CourseName, Level }
+  let teacherContext = [];
+  let currentMarkID  = null;
 
-        // Load students for dropdown
-        async function loadStudents() {
-            const response = await fetch('/students', {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            
-            if (!response.ok) {
-                throw new Error('Failed to load students');
-            }
-            
-            const students = await response.json();
-            
-            const studentSelect = document.getElementById('studentSelect');
-            studentSelect.innerHTML = '<option value="">Select student...</option>';
-            
-            students.forEach(student => {
-                const option = document.createElement('option');
-                option.value = student.StudentID;
-                option.textContent = student.Name;
-                studentSelect.appendChild(option);
-            });
+  // ── INIT: load teacher's courses & classes ──
+  async function init() {
+    try {
+      const res  = await fetch('/teacher/my-context', { headers: authHeader() });
+      teacherContext = await res.json();
 
-            // Update total students
-            document.getElementById('totalStudents').textContent = students.length;
-        }
+      if (!teacherContext.length) {
+        document.getElementById('classBadgeText').textContent      = 'No courses';
+        document.getElementById('mainGrid').style.display          = 'none';
+        document.getElementById('noContextWarning').style.display  = 'block';
+        return;
+      }
 
-        // Load teacher's marks
-        async function loadMyMarks() {
-            const response = await fetch('/marks', {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            
-            if (!response.ok) {
-                throw new Error('Failed to load marks');
-            }
-            
-            const marks = await response.json();
-            
-            const tableBody = document.getElementById('marksTableBody');
-            
-            if (marks.length === 0) {
-                tableBody.innerHTML = `
-                    <tr>
-                        <td colspan="2" class="empty-state">
-                            <i>📭</i>
-                            <p>No marks added yet</p>
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
+      // Unique courses and classes
+      const uniqueCourses = [...new Map(teacherContext.map(r => [r.CourseID, r])).values()];
+      const uniqueLevels  = [...new Set(teacherContext.map(r => r.Level))];
 
-            // Display marks
-            tableBody.innerHTML = marks.map(mark => {
-                const scoreClass = mark.Score >= 75 ? 'score-high' : 
-                                 mark.Score >= 50 ? 'score-medium' : 'score-low';
-                
-                return `
-                    <tr>
-                        <td>
-                            <div class="student-info">
-                                <div class="student-avatar">
-                                    ${mark.Name ? mark.Name.charAt(0) : 'S'}
-                                </div>
-                                ${mark.Name || 'Unknown'}
-                            </div>
-                        </td>
-                        <td>
-                            <span class="score-badge ${scoreClass}">
-                                ${mark.Score}%
-                            </span>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
+      document.getElementById('statCourses').textContent  = uniqueCourses.length;
+      document.getElementById('statClasses').textContent  = uniqueLevels.join(', ');
+      document.getElementById('classBadgeText').textContent =
+        uniqueLevels.length === 1 ? 'Class ' + uniqueLevels[0] : uniqueLevels.join(' · ');
 
-        // Load statistics
-        async function loadStats() {
-            const response = await fetch('/marks', {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            
-            const marks = await response.json();
-            
-            if (marks.length > 0) {
-                // Calculate average
-                const total = marks.reduce((sum, mark) => sum + mark.Score, 0);
-                const avg = (total / marks.length).toFixed(1);
-                document.getElementById('avgScore').textContent = avg;
-                
-                // Count unique students
-                const uniqueStudents = new Set(marks.map(m => m.Name)).size;
-                document.getElementById('totalStudents').textContent = uniqueStudents;
-            }
-        
-            // Get courses count (from teacher's assigned courses)
-            try {
-                const coursesRes = await fetch('/courses', {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const courses = await coursesRes.json();
-                document.getElementById('totalCourses').textContent = courses.length;
-            } catch(e) {
-                document.getElementById('totalCourses').textContent = '?';
-            }
-        }
+      // Populate course dropdown
+      const sel = document.getElementById('courseSelect');
+      sel.innerHTML = '<option value="">— Select Course —</option>';
+      uniqueCourses.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value       = c.CourseID;
+        opt.textContent = '📚 ' + c.CourseName;
+        sel.appendChild(opt);
+      });
 
-        // Handle form submission
-        document.getElementById('marksForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const studentID = document.getElementById('studentSelect').value;
-            const score = document.getElementById('score').value;
+      loadMarks();
+    } catch(e) {
+      toast('Failed to load your profile. Please refresh.', 'error');
+    }
+  }
 
-            if (!studentID || !score) {
-                showAlert('Please select student and enter score', 'error');
-                return;
-            }
+  // ── STEP 2: User picks a course ──
+  function onCourseChange() {
+    const courseID = document.getElementById('courseSelect').value;
 
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            submitBtn.classList.add('loading');
-            submitBtn.disabled = true;
+    // Reset downstream
+    document.getElementById('levelSelect').innerHTML   = '<option value="">— Select Class —</option>';
+    document.getElementById('studentSelect').innerHTML = '<option value="">— Select class first —</option>';
+    document.getElementById('studentSelect').disabled  = true;
+    document.getElementById('scoreInput').disabled     = true;
+    document.getElementById('levelGroup').style.display = 'none';
 
-            try {
-                const response = await fetch('/marks', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token
-                    },
-                    body: JSON.stringify({ 
-                        studentID: parseInt(studentID), 
-                        score: parseFloat(score) 
-                    })
-                });
+    if (!courseID) {
+      updateBanner('📚 Select a course to begin');
+      return;
+    }
 
-                const data = await response.json();
-                
-                if (response.ok) {
-                    showAlert('✅ ' + data.message, 'success');
-                    document.getElementById('marksForm').reset();
-                    await loadMyMarks(); // Refresh marks list
-                    await loadStats(); // Refresh stats
-                } else {
-                    showAlert('❌ ' + data.message, 'error');
-                }
-            } catch (error) {
-                showAlert('❌ Error adding mark: ' + error.message, 'error');
-            } finally {
-                submitBtn.classList.remove('loading');
-                submitBtn.disabled = false;
-            }
-        });
+    // Find all classes this teacher teaches for this course
+    const classesForCourse = teacherContext
+      .filter(r => String(r.CourseID) === String(courseID))
+      .map(r => r.Level);
 
-        // Show alert notification
-        function showAlert(message, type = 'success') {
-            const alertDiv = document.createElement('div');
-            alertDiv.className = `alert ${type}`;
-            alertDiv.innerHTML = message;
-            
-            document.body.appendChild(alertDiv);
-            
-            setTimeout(() => {
-                alertDiv.remove();
-            }, 3000);
-        }
+    const courseName = teacherContext.find(r => String(r.CourseID) === String(courseID))?.CourseName || '';
 
-        // Logout function
-        function logout() {
-            localStorage.removeItem('token');
-            window.location.href = 'index.html';
-        }
+    if (classesForCourse.length === 1) {
+      // Only one class → skip class selector, load students directly
+      updateBanner(`📚 ${courseName} &nbsp;·&nbsp; 🏫 Class <strong>${classesForCourse[0]}</strong>`);
+      document.getElementById('studentLabel').textContent = '③ Student';
+      document.getElementById('scoreLabel').textContent   = '④ Score (0 – 100)';
+      loadStudentsForLevel(classesForCourse[0]);
+    } else {
+      // Multiple classes → show class selector
+      updateBanner(`📚 ${courseName} &nbsp;·&nbsp; Choose your class below`);
+      document.getElementById('levelGroup').style.display = 'block';
+      document.getElementById('studentLabel').textContent = '④ Student';
+      document.getElementById('scoreLabel').textContent   = '⑤ Score (0 – 100)';
 
-        // Initialize dashboard
-        document.addEventListener('DOMContentLoaded', loadDashboard);
-    </script>
+      const levelSel = document.getElementById('levelSelect');
+      levelSel.innerHTML = '<option value="">— Select Class —</option>';
+      classesForCourse.forEach(lv => {
+        const opt = document.createElement('option');
+        opt.value = lv; opt.textContent = '🏫 Class ' + lv;
+        levelSel.appendChild(opt);
+      });
+    }
+  }
+
+  // ── STEP 3 (optional): User picks a class ──
+  function onLevelChange() {
+    const level    = document.getElementById('levelSelect').value;
+    const courseID = document.getElementById('courseSelect').value;
+    const courseName = teacherContext.find(r => String(r.CourseID) === String(courseID))?.CourseName || '';
+
+    document.getElementById('studentSelect').innerHTML = '<option value="">— Loading... —</option>';
+    document.getElementById('studentSelect').disabled  = true;
+    document.getElementById('scoreInput').disabled     = true;
+
+    if (!level) return;
+    updateBanner(`📚 ${courseName} &nbsp;·&nbsp; 🏫 Class <strong>${level}</strong>`);
+    loadStudentsForLevel(level);
+  }
+
+  async function loadStudentsForLevel(level) {
+    try {
+      const res  = await fetch(`/students?level=${level}`, { headers: authHeader() });
+      const list = await res.json();
+
+      const sel = document.getElementById('studentSelect');
+      sel.innerHTML = '<option value="">— Select student —</option>';
+      list.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.StudentID; opt.textContent = s.Name;
+        sel.appendChild(opt);
+      });
+      sel.disabled = false;
+      document.getElementById('scoreInput').disabled = false;
+    } catch(e) {
+      toast('Failed to load students', 'error');
+    }
+  }
+
+  function updateBanner(html) {
+    document.getElementById('contextBanner').innerHTML = html;
+  }
+
+  // ── SAVE MARK ──
+  async function saveMark() {
+    const term      = document.getElementById('termSelect').value;
+    const courseID  = document.getElementById('courseSelect').value;
+    const studentID = document.getElementById('studentSelect').value;
+    const score     = document.getElementById('scoreInput').value;
+
+    if (!term)      return toast('Hitamo igihembwe (Term)', 'error');
+    if (!courseID)  return toast('Hitamo isomo (Course)', 'error');
+    if (!studentID) return toast('Hitamo umunyeshuri (Student)', 'error');
+    if (score === '' || +score < 0 || +score > 100)
+      return toast('Score must be between 0 and 100', 'error');
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+
+    try {
+      const res  = await fetch('/marks', {
+        method: 'POST',
+        headers: { ...authHeader(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentID: parseInt(studentID),
+          courseID:  parseInt(courseID),
+          score:     parseFloat(score),
+          term:      parseInt(term)
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast(data.message, 'success');
+        // Mark selects as done, reset for next entry
+        document.getElementById('studentSelect').value = '';
+        document.getElementById('scoreInput').value    = '';
+        loadMarks();
+      } else {
+        toast(data.message, 'error');
+      }
+    } catch(e) {
+      toast('Network error', 'error');
+    } finally {
+      btn.disabled = false; btn.innerHTML = '💾 Save Mark';
+    }
+  }
+
+  // ── LOAD MARKS TABLE ──
+  let currentMarkID2 = null; // alias to avoid shadowing
+
+  async function loadMarks() {
+    try {
+      const termFilter = document.getElementById('filterTerm').value;
+      const url  = termFilter ? `/marks?term=${termFilter}` : '/marks';
+      const res  = await fetch(url, { headers: authHeader() });
+      const marks = await res.json();
+
+      const body = document.getElementById('marksBody');
+      if (!marks.length) {
+        body.innerHTML = `<tr class="empty-row"><td colspan="6"><span class="empty-icon">📭</span>No marks found</td></tr>`;
+        document.getElementById('statAvg').textContent = '—';
+        return;
+      }
+
+      const avg = (marks.reduce((s,m) => s + m.Score, 0) / marks.length).toFixed(1);
+      document.getElementById('statAvg').textContent = avg + '%';
+
+      const termLabels = { 1:'📘 T1', 2:'📗 T2', 3:'📙 T3' };
+      body.innerHTML = marks.map(m => {
+        const sc   = m.Score >= 75 ? 'score-high' : m.Score >= 50 ? 'score-medium' : 'score-low';
+        const init = m.Name ? m.Name.charAt(0).toUpperCase() : 'S';
+        const safeName   = (m.Name||'').replace(/'/g,"\\'");
+        const safeCourse = (m.CourseName||'').replace(/'/g,"\\'");
+        return `
+          <tr>
+            <td><span class="avatar">${init}</span>${m.Name||'Unknown'}</td>
+            <td><span class="level-tag">${m.Level||'—'}</span></td>
+            <td><span class="level-tag" style="background:#f0fdf4;color:#166534;">${m.CourseName||'—'}</span></td>
+            <td><span class="level-tag">${termLabels[m.Term]||'T'+m.Term}</span></td>
+            <td><span class="score-pill ${sc}">${m.Score}%</span></td>
+            <td>
+              <button class="edit-btn" onclick="openModal(${m.MarkID},'${safeName}','${safeCourse}',${m.Score},${m.Term})">
+                ✏️ Edit
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+    } catch(e) {
+      toast('Failed to load marks', 'error');
+    }
+  }
+
+  // ── EDIT MODAL ──
+  function openModal(markID, studentName, courseName, score, term) {
+    currentMarkID = markID;
+    document.getElementById('editStudentName').textContent = studentName;
+    document.getElementById('editCourseName').textContent  = courseName;
+    document.getElementById('editScoreInput').value        = score;
+    document.getElementById('editTermSelect').value        = term;
+    document.getElementById('editModal').style.display     = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').style.display = 'none';
+    currentMarkID = null;
+  }
+
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  async function updateMark() {
+    const score = document.getElementById('editScoreInput').value;
+    const term  = document.getElementById('editTermSelect').value;
+    if (score === '' || +score < 0 || +score > 100)
+      return toast('Score must be between 0 and 100', 'error');
+
+    const btn = document.getElementById('updateBtn');
+    btn.disabled = true; btn.innerHTML = '⏳ Updating…';
+    try {
+      const res  = await fetch(`/marks/${currentMarkID}`, {
+        method: 'PUT',
+        headers: { ...authHeader(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ score: parseFloat(score), term: parseInt(term) })
+      });
+      const data = await res.json();
+      if (res.ok) { toast(data.message, 'success'); closeModal(); loadMarks(); }
+      else toast(data.message, 'error');
+    } catch(e) { toast('Network error', 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = '💾 Update Mark'; }
+  }
+
+  function authHeader() { return { 'Authorization': 'Bearer ' + token }; }
+
+  function toast(msg, type = 'success') {
+    const wrap = document.getElementById('toastWrap');
+    const el   = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.innerHTML = (type === 'success' ? '✅' : '❌') + ' ' + msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+  init();
+</script>
 </body>
 </html>
